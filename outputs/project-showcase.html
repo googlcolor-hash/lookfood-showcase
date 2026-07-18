@@ -3,85 +3,126 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Общая публичная витрина проектов: LOOKFOOD и связанные прототипы, исследования и инструменты.">
-  <title>Общая витрина — проекты</title>
+  <meta name="description" content="Актуальная публичная витрина проектов: FOLGA, московское такси, Green Wave, Kirpich/BAT, Holo Stage, VPISKA и LOOKFOOD.">
+  <title>Сейчас в работе — общая витрина</title>
   <link rel="stylesheet" href="./lookfood-site-shell.css">
   <script src="./lookfood-site-shell.js" defer></script>
   <style>
-    :root{color-scheme:dark;--bg:#0b100d;--panel:#131a15;--line:rgba(235,239,229,.12);--text:#eceee8;--muted:#929c94;--sage:#9db592;--gold:#d7bd72;--coral:#d88472}
+    :root{color-scheme:dark;--bg:#090c0a;--panel:#111612;--line:rgba(236,240,233,.13);--text:#eef0eb;--muted:#939b94;--sage:#a6bd9a;--acid:#c8e0b8;--silver:#c8cbc6}
     *{box-sizing:border-box}
     html{background:var(--bg);scroll-behavior:smooth}
     body{margin:0;min-width:320px;color:var(--text);font-family:"Segoe UI Variable","Segoe UI",Arial,sans-serif;background:
-      radial-gradient(circle at 82% 18%,rgba(83,108,87,.16),transparent 28%),
-      linear-gradient(145deg,#0a0e0b,#101612 58%,#0b100d);min-height:100vh}
-    body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.15;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(90deg,transparent,#000 30%,#000)}
+      radial-gradient(circle at 78% 2%,rgba(103,128,108,.18),transparent 28rem),
+      linear-gradient(140deg,#080b09 0%,#101511 55%,#090c0a 100%);min-height:100vh}
+    body::before{content:"";position:fixed;inset:0;z-index:-1;opacity:.23;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);background-size:54px 54px;mask-image:linear-gradient(90deg,transparent,#000 35%,#000)}
     a{color:inherit}
-    .shell{position:relative;width:min(1500px,calc(100% - 48px));margin:auto;padding:34px 0 120px}
-    .topline{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:clamp(34px,6vh,78px);padding-bottom:18px;border-bottom:1px solid var(--line)}
-    .brand{display:flex;align-items:center;gap:12px;font-size:12px;font-weight:750;letter-spacing:.14em;text-transform:uppercase}
-    .mark{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;color:#101510;background:var(--sage);box-shadow:0 0 0 7px rgba(157,181,146,.06)}
-    .date{color:var(--muted);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
-    .hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,.7fr);align-items:end;gap:70px;min-height:300px;margin-bottom:34px}
-    .hero::after{content:"";position:absolute;right:3%;top:-18%;width:min(34vw,460px);aspect-ratio:1;border:1px solid rgba(157,181,146,.13);border-radius:50%;box-shadow:0 0 0 42px rgba(157,181,146,.025),0 0 0 94px rgba(157,181,146,.014);pointer-events:none}
-    .eyebrow{display:block;margin-bottom:15px;color:var(--sage);font-family:Georgia,"Times New Roman",serif;font-size:clamp(17px,2vw,25px);font-style:italic}
-    h1{max-width:900px;margin:0;font-size:clamp(54px,7.2vw,118px);font-weight:430;letter-spacing:-.065em;line-height:.82}
-    .hero-copy{position:relative;z-index:1;max-width:520px;margin:0 0 4px;color:#bbc1bb;font-size:clamp(15px,1.35vw,20px);line-height:1.55}
-    .summary{display:flex;gap:8px;margin-top:23px;flex-wrap:wrap}
-    .summary span{padding:8px 11px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
-    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-    .card{position:relative;display:flex;flex-direction:column;min-height:210px;padding:20px;overflow:hidden;border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.009));text-decoration:none;transition:transform .25s ease,border-color .25s ease,background .25s ease}
-    .card::after{content:"";position:absolute;right:-33px;bottom:-33px;width:112px;height:112px;border:1px solid rgba(157,181,146,.11);border-radius:50%;box-shadow:0 0 0 20px rgba(157,181,146,.018);transition:transform .35s ease}
-    .card:hover,.card:focus-visible{outline:none;border-color:rgba(157,181,146,.55);background:rgba(157,181,146,.055);transform:translateY(-4px)}
-    .card:hover::after,.card:focus-visible::after{transform:scale(1.18)}
-    .card--lead{grid-column:span 2;background:linear-gradient(130deg,rgba(157,181,146,.13),rgba(255,255,255,.015))}
-    .card-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:auto}
-    .num{color:var(--sage);font-size:11px;font-weight:800;letter-spacing:.1em}
-    .status{padding:5px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
-    .card h2{position:relative;z-index:1;margin:28px 0 8px;font-size:clamp(21px,2.2vw,34px);font-weight:520;letter-spacing:-.045em;line-height:1.02}
-    .card p{position:relative;z-index:1;margin:0;max-width:42ch;color:var(--muted);font-size:12px;line-height:1.45}
-    .card small{position:relative;z-index:1;display:block;margin-top:16px;color:var(--sage);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
-    .foot{display:flex;justify-content:space-between;gap:20px;margin-top:22px;padding-top:17px;border-top:1px solid var(--line);color:var(--muted);font-size:10px;letter-spacing:.07em;text-transform:uppercase}
-    @media(max-width:1100px){.hero{grid-template-columns:1fr;gap:26px}.hero-copy{max-width:760px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media(max-width:650px){.shell{width:calc(100% - 28px);padding-top:18px}.topline{margin-bottom:42px}.date{display:none}.hero{min-height:0;margin-bottom:28px}.hero::after{width:70vw;right:-23%;top:-26%}h1{font-size:clamp(49px,17vw,72px)}.grid{grid-template-columns:1fr}.card--lead{grid-column:span 1}.card{min-height:184px}.foot{display:block;line-height:1.7}}
+    .page{width:min(1560px,calc(100% - 48px));margin:auto;padding:26px 0 128px}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+    .brand{display:flex;align-items:center;gap:13px;font-size:11px;font-weight:780;letter-spacing:.15em;text-transform:uppercase}
+    .brand i{display:grid;place-items:center;width:37px;height:37px;border-radius:50%;color:#101410;background:var(--sage);font-style:normal;box-shadow:0 0 0 7px rgba(166,189,154,.055)}
+    .top-note{color:#737b74;font-size:10px;letter-spacing:.13em;text-transform:uppercase}
+    .hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(320px,.55fr);align-items:end;gap:70px;padding:clamp(34px,5vh,70px) 0 30px}
+    .eyebrow{display:block;margin:0 0 13px;color:var(--sage);font:italic clamp(17px,1.8vw,24px)/1.1 Georgia,"Times New Roman",serif}
+    h1{margin:0;font-size:clamp(51px,7vw,112px);font-weight:430;letter-spacing:-.067em;line-height:.83}
+    .intro{max-width:520px;margin:0;color:#b7beb8;font-size:clamp(14px,1.25vw,19px);line-height:1.55}
+    .intro strong{color:#f0f2ed;font-weight:620}
+    .facts{display:flex;gap:7px;flex-wrap:wrap;margin-top:18px}
+    .facts span{padding:7px 10px;border:1px solid var(--line);border-radius:999px;color:#8e978f;font-size:9px;font-weight:750;letter-spacing:.11em;text-transform:uppercase}
+    .section-head{display:flex;align-items:end;justify-content:space-between;gap:18px;margin:0 0 13px}
+    .section-head h2{margin:0;font-size:12px;font-weight:780;letter-spacing:.16em;text-transform:uppercase}
+    .section-head p{margin:0;color:#6f7870;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+    .lead-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-bottom:13px}
+    .lead{position:relative;display:grid;grid-template-columns:minmax(0,1.24fr) minmax(235px,.76fr);min-height:360px;overflow:hidden;border:1px solid var(--line);border-radius:24px;background:#121713;text-decoration:none;isolation:isolate;transition:transform .28s ease,border-color .28s ease}
+    .lead:hover,.lead:focus-visible{outline:none;transform:translateY(-4px);border-color:rgba(178,201,167,.52)}
+    .lead-media{position:relative;min-height:100%;overflow:hidden;background:#151917}
+    .lead-media::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 45%,rgba(12,15,13,.74)),linear-gradient(0deg,rgba(6,8,7,.43),transparent 55%)}
+    .lead-media img{width:100%;height:100%;min-height:360px;object-fit:cover;filter:saturate(.82) contrast(1.04);transition:transform .65s ease}
+    .lead:hover img{transform:scale(1.025)}
+    .lead-copy{position:relative;z-index:2;display:flex;flex-direction:column;padding:24px 22px 22px;background:linear-gradient(90deg,rgba(15,20,16,.72),#111612 25%)}
+    .index{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--sage);font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+    .index b{padding:5px 8px;border:1px solid var(--line);border-radius:99px;color:#7e887f;font-size:8px;letter-spacing:.1em}
+    .lead h3{margin:auto 0 10px;font-size:clamp(34px,3.3vw,56px);font-weight:470;letter-spacing:-.055em;line-height:.91}
+    .lead p{margin:0;color:#929c94;font-size:12px;line-height:1.48}
+    .open{display:block;margin-top:18px;color:var(--acid);font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+    .folga .lead-media img{filter:grayscale(.15) contrast(1.12)}
+    .taxi .lead-media::after{background:linear-gradient(90deg,transparent 35%,rgba(18,16,8,.82)),linear-gradient(0deg,rgba(8,8,5,.52),transparent 55%)}
+    .project-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+    .card{position:relative;display:flex;flex-direction:column;min-height:300px;overflow:hidden;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.009));text-decoration:none;transition:transform .25s ease,border-color .25s ease}
+    .card:hover,.card:focus-visible{outline:none;transform:translateY(-4px);border-color:rgba(166,189,154,.5)}
+    .card-media{height:155px;overflow:hidden;background:#171c18}
+    .card-media img{width:100%;height:100%;object-fit:cover;filter:saturate(.8);transition:transform .5s ease}
+    .card:hover img{transform:scale(1.035)}
+    .card-body{display:flex;flex:1;flex-direction:column;padding:16px}
+    .card-body .index{margin-bottom:auto}
+    .card h3{margin:22px 0 7px;font-size:clamp(21px,1.9vw,30px);font-weight:520;letter-spacing:-.045em;line-height:.96}
+    .card p{margin:0;color:#899189;font-size:11px;line-height:1.42}
+    .holo-art{position:relative;height:155px;overflow:hidden;background:radial-gradient(circle at 50% 55%,rgba(160,255,224,.28),transparent 16%),linear-gradient(145deg,#081315,#15232a)}
+    .holo-art::before,.holo-art::after{content:"";position:absolute;left:50%;top:56%;transform:translate(-50%,-50%) rotateX(62deg) rotateZ(45deg);width:104px;height:104px;border:1px solid rgba(155,242,216,.55);box-shadow:0 0 35px rgba(115,235,210,.18),inset 0 0 28px rgba(115,235,210,.1)}
+    .holo-art::after{width:64px;height:64px;border-style:dashed;animation:spin 9s linear infinite}
+    @keyframes spin{to{transform:translate(-50%,-50%) rotateX(62deg) rotateZ(405deg)}}
+    .lookfood-art{position:relative;height:155px;background:radial-gradient(circle at 70% 46%,rgba(157,181,146,.2),transparent 28%),linear-gradient(145deg,#0d120f,#182118)}
+    .lookfood-art::before{content:"LOOKFOOD";position:absolute;left:16px;bottom:16px;color:#d9ddd5;font-size:22px;letter-spacing:.055em}
+    .lookfood-art::after{content:"";position:absolute;right:18px;top:20px;width:86px;height:86px;border:1px solid rgba(166,189,154,.22);border-radius:50%;box-shadow:0 0 0 16px rgba(166,189,154,.035)}
+    .archive{margin-top:34px;padding-top:18px;border-top:1px solid var(--line)}
+    .archive-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+    .archive-card{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:80px;padding:16px 18px;border:1px solid rgba(255,255,255,.08);border-radius:16px;color:#9ba19b;background:rgba(255,255,255,.018);text-decoration:none;transition:border-color .2s ease,color .2s ease}
+    .archive-card:hover,.archive-card:focus-visible{outline:none;color:#eef0eb;border-color:rgba(166,189,154,.36)}
+    .archive-card b{display:block;margin-bottom:4px;color:inherit;font-size:15px;font-weight:560}
+    .archive-card small{font-size:9px;letter-spacing:.11em;text-transform:uppercase}
+    .archive-card i{font-style:normal;color:#657067;font-size:20px}
+    .foot{display:flex;justify-content:space-between;gap:20px;margin-top:22px;padding-top:17px;border-top:1px solid var(--line);color:#687169;font-size:9px;letter-spacing:.1em;text-transform:uppercase}
+    @media(max-width:1280px){.lead{grid-template-columns:1fr}.lead-media{min-height:245px}.lead-media img{min-height:245px}.lead-copy{min-height:220px}.project-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:850px){.page{width:calc(100% - 28px);padding-top:16px}.hero{grid-template-columns:1fr;gap:22px;padding-top:42px}.lead-grid{grid-template-columns:1fr}.project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.top-note{display:none}}
+    @media(max-width:540px){h1{font-size:clamp(48px,16vw,70px)}.section-head p{display:none}.project-grid,.archive-grid{grid-template-columns:1fr}.card{min-height:270px}.lead{min-height:0}.lead-copy{min-height:205px}.foot{display:block;line-height:1.8}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}.holo-art::after{animation:none}.lead,.card,.lead-media img,.card-media img{transition:none}}
   </style>
 </head>
 <body>
-  <main class="shell">
-    <header class="topline">
-      <div class="brand"><span class="mark">↗</span> Общая проектная витрина</div>
-      <div class="date">8 публичных маршрутов · 18.07.2026</div>
+  <main class="page">
+    <header class="top">
+      <div class="brand"><i>↗</i> Общая проектная витрина</div>
+      <div class="top-note">только актуальная работа · 18.07.2026</div>
     </header>
-    <section class="hero" aria-labelledby="page-title">
-      <div><span class="eyebrow">не папка с файлами, а карта живой работы</span><h1 id="page-title">Проекты,<br>которые можно открыть.</h1></div>
-      <div><p class="hero-copy">LOOKFOOD соединён с общей витриной. Отсюда можно перейти к действующим прототипам, исследованиям и производственным инструментам — обычными ссылками, без скрытых входов.</p><div class="summary"><span>все ссылки публичные</span><span>откроются отдельно</span></div></div>
+
+    <section class="hero" aria-labelledby="title">
+      <div><span class="eyebrow">сегодня в работе, а не история репозиториев</span><h1 id="title">Сейчас<br>делаем это.</h1></div>
+      <div><p class="intro"><strong>ФОЛЬГА и Такси — первые.</strong> Ниже лежат сегодняшние сайты, конструкторы и рабочие презентации. Каждый проект открывается целиком, без поисков по папкам.</p><div class="facts"><span>7 рабочих сайтов</span><span>2 архивных хвоста</span><span>единое меню внутри</span></div></div>
     </section>
-    <section class="grid" aria-label="Публичные проекты">
-      <a class="card card--lead" href="../" aria-label="Открыть LOOKFOOD">
-        <div class="card-top"><span class="num">01</span><span class="status">текущий проект</span></div><h2>LOOKFOOD</h2><p>Сезонная food-literacy навигация, итоговая концепция, карта доверия и исследовательский атлас.</p><small>Открыть главную →</small>
-      </a>
-      <a class="card" href="https://googlcolor-hash.github.io/afg-carousel-content-system/" target="_blank" rel="noopener">
-        <div class="card-top"><span class="num">02</span><span class="status">public</span></div><h2>AFG Carousel</h2><p>Система подготовки и просмотра контента для каруселей.</p><small>Открыть проект ↗</small>
-      </a>
-      <a class="card" href="https://googlcolor-hash.github.io/avatar-presentation/" target="_blank" rel="noopener">
-        <div class="card-top"><span class="num">03</span><span class="status">public</span></div><h2>Avatar Presentation</h2><p>Визуальная презентация направления цифровых персонажей.</p><small>Открыть проект ↗</small>
-      </a>
-      <a class="card" href="https://googlcolor-hash.github.io/lev-voice-listen-online-20260522/" target="_blank" rel="noopener">
-        <div class="card-top"><span class="num">04</span><span class="status">public</span></div><h2>LEV Voice</h2><p>Онлайн-прослушивание голосовых вариантов и производственных материалов.</p><small>Открыть проект ↗</small>
-      </a>
-      <a class="card" href="https://googlcolor-hash.github.io/lev-prompts-copyboard-20260522/" target="_blank" rel="noopener">
-        <div class="card-top"><span class="num">05</span><span class="status">public</span></div><h2>LEV Prompts</h2><p>Рабочая доска промптов для копирования и быстрого производства.</p><small>Открыть проект ↗</small>
-      </a>
-      <a class="card" href="https://googlcolor-hash.github.io/powerbank-market-report/" target="_blank" rel="noopener">
-        <div class="card-top"><span class="num">06</span><span class="status">public</span></div><h2>Powerbank Report</h2><p>Интерактивный рыночный обзор и карта продуктовых решений.</p><small>Открыть проект ↗</small>
-      </a>
-      <a class="card" href="https://googlcolor-hash.github.io/lipsync-model12-configui-tests/" target="_blank" rel="noopener">
-        <div class="card-top"><span class="num">07</span><span class="status">public</span></div><h2>Lipsync Tests</h2><p>Интерфейс тестирования конфигураций модели синхронизации губ.</p><small>Открыть проект ↗</small>
-      </a>
-      <a class="card" href="https://googlcolor-hash.github.io/strana-tortov-hub-20260425/" target="_blank" rel="noopener">
-        <div class="card-top"><span class="num">08</span><span class="status">public</span></div><h2>Страна тортов</h2><p>Проектный хаб с материалами, решениями и точками входа.</p><small>Открыть проект ↗</small>
-      </a>
+
+    <section aria-labelledby="primary-title">
+      <div class="section-head"><h2 id="primary-title">Главные направления</h2><p>открываются прямо из карточки</p></div>
+      <div class="lead-grid">
+        <a class="lead folga" href="../portfolio/folga/index.html">
+          <div class="lead-media"><img src="./assets/showcase/folga-metal-orbit-v1.png" alt="Металлизированный визуальный эскиз FOLGA"></div>
+          <div class="lead-copy"><div class="index"><span>01 · FOLGA</span><b>главный / сегодня</b></div><h3>Защита<br>как мода.</h3><p>Новая чистая luxury-direction: металл, тело, свет и технологическая точность без языка страха.</p><span class="open">Открыть сайт FOLGA →</span></div>
+        </a>
+        <a class="lead taxi" href="../portfolio/taxi/index.html">
+          <div class="lead-media"><img src="./assets/showcase/taxi-preview.png" alt="Интерфейс московского пилота Человеческого такси"></div>
+          <div class="lead-copy"><div class="index"><span>02 · TAXI</span><b>главный / сегодня</b></div><h3>Человеческое<br>такси.</h3><p>Московский пилот: союз водителей, диспетчерская модель, правовой контур и понятная экономика запуска.</p><span class="open">Открыть весь пилот →</span></div>
+        </a>
+      </div>
     </section>
-    <footer class="foot"><span>Одна витрина · независимые проекты</span><span>Навигация LOOKFOOD остаётся внизу каждой страницы</span></footer>
+
+    <section aria-labelledby="sites-title">
+      <div class="section-head"><h2 id="sites-title">Свежие сайты и эскизы</h2><p>собрано из сегодняшних рабочих папок</p></div>
+      <div class="project-grid">
+        <a class="card" href="../portfolio/green-wave/index.html"><div class="card-media"><img src="./assets/showcase/green-wave-preview.png" alt="Презентация проекта Зелёная волна"></div><div class="card-body"><div class="index"><span>03</span><b>site</b></div><h3>Зелёная волна</h3><p>Финальная одностраничная презентация городской taxi-инициативы.</p><span class="open">Открыть →</span></div></a>
+        <a class="card" href="../portfolio/kirpich/index.html"><div class="card-media"><img src="./assets/showcase/kirpich-poster.jpg" alt="КИРПИЧ — батарейная система"></div><div class="card-body"><div class="index"><span>04</span><b>engineering</b></div><h3>КИРПИЧ / BAT</h3><p>Инженерный пакет, варианты батареи, 3D-схемы и фирменный фильм.</p><span class="open">Открыть →</span></div></a>
+        <a class="card" href="../portfolio/holo-stage/projector-constructor.html"><div class="holo-art" aria-hidden="true"></div><div class="card-body"><div class="index"><span>05</span><b>constructor</b></div><h3>Holo Stage</h3><p>Конструктор проекции и интерактивная 3D-аксонометрия сцены.</p><span class="open">Открыть →</span></div></a>
+        <a class="card" href="../portfolio/vpiska/index.html"><div class="card-media"><img src="./assets/showcase/vpiska-cover.png" alt="Вписка — сервис совместного проживания"></div><div class="card-body"><div class="index"><span>06</span><b>product</b></div><h3>Вписка</h3><p>Сервис поиска совместимого соседа: доверие, правила и безопасный пилот.</p><span class="open">Открыть →</span></div></a>
+        <a class="card" href="../"><div class="lookfood-art" aria-hidden="true"></div><div class="card-body"><div class="index"><span>07</span><b>current</b></div><h3>LOOKFOOD</h3><p>Сезонная навигация по питанию, концепция, риски и исследовательский атлас.</p><span class="open">Открыть →</span></div></a>
+      </div>
+    </section>
+
+    <section class="archive" aria-labelledby="archive-title">
+      <div class="section-head"><h2 id="archive-title">Дальний архив</h2><p>не конкурирует с текущей работой</p></div>
+      <div class="archive-grid">
+        <a class="archive-card" href="https://googlcolor-hash.github.io/afg-carousel-content-system/" target="_blank" rel="noopener"><span><b>AFG Carousel</b><small>контент-система · вспомогательный проект</small></span><i>↗</i></a>
+        <a class="archive-card" href="https://googlcolor-hash.github.io/strana-tortov-hub-20260425/" target="_blank" rel="noopener"><span><b>Страна тортов</b><small>самый последний архивный пример</small></span><i>↗</i></a>
+      </div>
+    </section>
+
+    <footer class="foot"><span>Актуальные сайты впереди · вспомогательные примеры в архиве</span><span>Витрина обновлена по реальной работе 18 июля</span></footer>
   </main>
 </body>
 </html>

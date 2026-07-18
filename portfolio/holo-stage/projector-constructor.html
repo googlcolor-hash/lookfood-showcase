@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Голосцена — конструктор проекции</title>
+<style>
+  *{box-sizing:border-box;}
+  html,body{margin:0;min-height:100%;}
+  body{background:#14171c;color:#e8eaed;font-family:'Segoe UI',Arial,sans-serif;font-size:14px;padding:24px 24px 36px;overflow-x:hidden;}
+  .shell{width:min(1080px,100%);margin:0 auto;}
+  .archive-link{position:fixed;right:18px;top:16px;z-index:10;color:#a6ed63;text-decoration:none;border:1px solid #48613d;background:rgba(15,20,23,.88);padding:8px 12px;border-radius:999px;backdrop-filter:blur(10px);}
+  h1{font-size:18px;font-weight:600;margin:0 0 4px;}
+  .sub{color:#9aa2ad;font-size:12px;margin:0 0 14px;}
+  .bar{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:0 0 10px;}
+  .bar label{display:flex;align-items:center;gap:8px;color:#9aa2ad;font-size:13px;}
+  .bar b{color:#e8eaed;min-width:40px;font-weight:600;}
+  input[type=range]{width:140px;}
+  svg{width:100%;max-width:960px;height:auto;display:block;background:#191d23;border-radius:10px;touch-action:none;box-shadow:0 14px 30px rgba(0,0,0,.24);}
+  #out{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:12px;max-width:960px;}
+  .card{background:#1f242b;border:1px solid #2c323b;border-radius:8px;padding:8px 10px;}
+  .card small{display:block;color:#8a93a0;font-size:11px;}
+  .card span{font-size:16px;font-weight:600;}
+  .warn{color:#e77b74;}
+  .hint{color:#8a93a0;font-size:12px;margin-top:6px;}
+  @media (max-width: 900px){
+    body{padding:16px 14px 24px;}
+    .bar{gap:12px;}
+    .bar label{flex-wrap:wrap;}
+    input[type=range]{width:120px;}
+    #out{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));}
+  }
+</style>
+  <script src="../showcase-nav.js" defer></script>
+</head>
+<body>
+<a class="archive-link" href="../../outputs/project-showcase.html">← Общая витрина</a>
+<div class="shell">
+<h1>Конструктор проекции — Pepper's Ghost с ямой и зеркалом</h1>
+<p class="sub">Сцена 5000, плёнка 2400/3300 под 45°, яма 350 мм. Тащи проекторы и ручку зеркала; зеркало само целится в центр баннера от проектора 1.</p>
+<div class="bar">
+  <label>Объектив (throw ratio) <input type="range" id="tr" min="0.5" max="2.5" step="0.05" value="1.2"><b id="trv">1.20</b></label>
+  <label>Яркость, лм <input type="range" id="lm" min="2000" max="20000" step="500" value="8000"><b id="lmv">8000</b></label>
+  <label><input type="checkbox" id="p2on"> второй проектор</label>
+</div>
+<svg id="sv" viewBox="0 -70 680 500"></svg>
+<div id="out"></div>
+<p class="hint">Физика: конус по throw ratio, отражение от плоскости зеркала, пересечение с плоскостью баннера (−350 мм). Яркость — оценка порядка; «к залу» = ×0.1 (плёнка).</p>
+</div>
+<script>
+const S=80, OX=110, OY=350, VBX=0, VBY=-70, VBW=680, VBH=500;
+const px=y=>OX+y*S, py=z=>OY-z*S;
+const FT={y:0.9,z:2.4}, FB={y:3.3,z:0}, PIT={y0:0.5,y1:2.7,d:0.35}, BAN={y0:0.6,y1:2.6};
+const BC={y:(BAN.y0+BAN.y1)/2, z:-PIT.d};
+let P1={y:3.9,z:4.7}, P2={y:4.5,z:4.2}, MIR={y:1.2,z:4.4}, TR=1.2, LM=8000, twoOn=false;
+const sv=document.getElementById('sv');
+function norm(v){const l=Math.hypot(v.y,v.z);return{y:v.y/l,z:v.z/l};}
+function refl(d,n){const k=2*(d.y*n.y+d.z*n.z);return{y:d.y-k*n.y,z:d.z-k*n.z};}
+function rot(d,a){const c=Math.cos(a),s=Math.sin(a);return{y:d.y*c-d.z*s,z:d.y*s+d.z*c};}
+function beamCalc(P,n){
+  const th=Math.atan(1/(2*TR));
+  const d1=norm({y:MIR.y-P.y,z:MIR.z-P.z});
+  const L1=Math.hypot(MIR.y-P.y,MIR.z-P.z);
+  const d2=refl(d1,n);
+  const hits=[rot(d2,th),rot(d2,-th),d2].map(dd=>{
+    if(dd.z>=-0.001) return null;
+    const t=(-PIT.d-MIR.z)/dd.z;
+    return {y:MIR.y+dd.y*t, L:t};
+  });
+  if(hits.some(h=>!h)) return null;
+  const ys=[hits[0].y,hits[1].y].sort((a,b)=>a-b);
+  const Ltot=L1+hits[2].L;
+  const W=Ltot/TR;
+  const cov=[Math.max(ys[0],BAN.y0),Math.min(ys[1],BAN.y1)];
+  return {ys,W,Ltot,cov:cov[1]>cov[0]?cov:null};
+}
+function card(t,v,warn){return '<div class="card"><small>'+t+'</small><span class="'+(warn?'warn':'')+'">'+v+'</span></div>';}
+function draw(){
+  const aim=norm({y:BC.y-MIR.y,z:BC.z-MIR.z});
+  const inc1=norm({y:MIR.y-P1.y,z:MIR.z-P1.z});
+  const n=norm({y:aim.y-inc1.y,z:aim.z-inc1.z});
+  const perp={y:-n.z,z:n.y};
+  let g='';
+  g+='<line x1="'+px(-1)+'" y1="'+py(0)+'" x2="'+px(PIT.y0)+'" y2="'+py(0)+'" stroke="#6b7280" stroke-width="2"/>';
+  g+='<line x1="'+px(PIT.y1)+'" y1="'+py(0)+'" x2="'+px(6)+'" y2="'+py(0)+'" stroke="#6b7280" stroke-width="2"/>';
+  g+='<path d="M'+px(PIT.y0)+','+py(0)+' V'+py(-PIT.d)+' H'+px(PIT.y1)+' V'+py(0)+'" fill="none" stroke="#6b7280" stroke-width="2"/>';
+  g+='<line x1="'+px(BAN.y0)+'" y1="'+py(-PIT.d)+'" x2="'+px(BAN.y1)+'" y2="'+py(-PIT.d)+'" stroke="#c98a2b" stroke-width="5"/>';
+  g+='<text x="'+px(BAN.y0)+'" y="'+(py(-PIT.d)+18)+'" fill="#c98a2b" font-size="11">баннер / LED в яме</text>';
+  g+='<line x1="'+px(FT.y)+'" y1="'+py(FT.z)+'" x2="'+px(FB.y)+'" y2="'+py(FB.z)+'" stroke="#9d94f0" stroke-width="3"/>';
+  g+='<text x="'+(px(FT.y)+8)+'" y="'+(py(FT.z)+30)+'" fill="#9d94f0" font-size="11">плёнка 45°</text>';
+  g+='<line x1="'+px(-1)+'" y1="'+py(5.1)+'" x2="'+px(6)+'" y2="'+py(5.1)+'" stroke="#6b7280" stroke-width="4" opacity="0.5"/>';
+  const beams=[{P:P1,c:'#f0a23a',t:'p1',on:true},{P:P2,c:'#37b98d',t:'p2',on:twoOn}];
+  const res=[];
+  beams.forEach(function(b){
+    if(!b.on){res.push(null);return;}
+    const r=beamCalc(b.P,n); res.push(r);
+    const th=Math.atan(1/(2*TR));
+    const L1=Math.hypot(MIR.y-b.P.y,MIR.z-b.P.z);
+    const hw=L1*Math.tan(th);
+    const e1={y:MIR.y+perp.y*hw,z:MIR.z+perp.z*hw}, e2={y:MIR.y-perp.y*hw,z:MIR.z-perp.z*hw};
+    g+='<path d="M'+px(b.P.y)+','+py(b.P.z)+' L'+px(e1.y)+','+py(e1.z)+' L'+px(e2.y)+','+py(e2.z)+' Z" fill="'+b.c+'" opacity="0.14"/>';
+    if(r){
+      g+='<path d="M'+px(MIR.y)+','+py(MIR.z)+' L'+px(r.ys[0])+','+py(-PIT.d)+' L'+px(r.ys[1])+','+py(-PIT.d)+' Z" fill="'+b.c+'" opacity="0.14"/>';
+      if(r.cov) g+='<line x1="'+px(r.cov[0])+'" y1="'+py(-PIT.d)+'" x2="'+px(r.cov[1])+'" y2="'+py(-PIT.d)+'" stroke="'+b.c+'" stroke-width="7" stroke-linecap="round"/>';
+    }
+    g+='<g class="drg" data-t="'+b.t+'" style="cursor:grab;">'
+      +'<rect x="'+(px(b.P.y)-20)+'" y="'+(py(b.P.z)-11)+'" width="40" height="22" rx="4" fill="'+b.c+'"/>'
+      +'<circle cx="'+(px(b.P.y)-20)+'" cy="'+py(b.P.z)+'" r="5" fill="'+b.c+'"/></g>';
+  });
+  const mv={y:perp.y*0.35,z:perp.z*0.35};
+  g+='<g class="drg" data-t="mir" style="cursor:grab;">'
+    +'<line x1="'+px(MIR.y-mv.y)+'" y1="'+py(MIR.z-mv.z)+'" x2="'+px(MIR.y+mv.y)+'" y2="'+py(MIR.z+mv.z)+'" stroke="#5aa7f0" stroke-width="5" stroke-linecap="round"/>'
+    +'<circle cx="'+px(MIR.y)+'" cy="'+py(MIR.z)+'" r="8" fill="#5aa7f0"/></g>';
+  g+='<text x="'+(px(MIR.y)+12)+'" y="'+(py(MIR.z)-10)+'" fill="#5aa7f0" font-size="11">зеркало</text>';
+  g+='<circle cx="'+px(-0.9)+'" cy="'+py(1.2)+'" r="7" fill="none" stroke="#8a93a0" stroke-width="2"/><text x="'+(px(-0.9)-14)+'" y="'+(py(1.2)+24)+'" fill="#8a93a0" font-size="11">зал</text>';
+  sv.innerHTML=g;
+  bindDrag();
+  let cards='';
+  res.forEach(function(r,i){
+    const name='П'+(i+1);
+    if(!r){ if(i===0||twoOn) cards+=card(name,'луч мимо баннера',true); return; }
+    const covD=r.cov?(r.cov[1]-r.cov[0]):0;
+    const fill=Math.round(covD/(BAN.y1-BAN.y0)*100);
+    const spill=r.ys[0]<PIT.y0-0.05||r.ys[1]>PIT.y1+0.05;
+    const lux=Math.round(LM*0.9/(r.W*r.W*9/16));
+    cards+=card(name+' · путь луча',r.Ltot.toFixed(2)+' м');
+    cards+=card(name+' · кадр (ширина)',r.W.toFixed(2)+' м',r.W>3.5);
+    cards+=card(name+' · заполнение баннера',fill+'%'+(spill?' + перелив':''),fill<95||spill);
+    cards+=card(name+' · на баннере / к залу',lux.toLocaleString('ru')+' лк / ~'+Math.round(lux*0.1).toLocaleString('ru'));
+  });
+  document.getElementById('out').innerHTML=cards;
+}
+let drag=null;
+function bindDrag(){
+  sv.querySelectorAll('.drg').forEach(function(el2){
+    el2.onpointerdown=function(e){drag=el2.dataset.t; sv.setPointerCapture(e.pointerId); e.preventDefault();};
+  });
+}
+sv.addEventListener('pointermove',function(e){
+  if(!drag) return;
+  const r=sv.getBoundingClientRect();
+  const mx=VBX+(e.clientX-r.left)*VBW/r.width, my=VBY+(e.clientY-r.top)*VBH/r.height;
+  let Y=(mx-OX)/S, Z=(OY-my)/S;
+  Y=Math.min(Math.max(Y,0.2),5.6); Z=Math.min(Math.max(Z,1.0),5.05);
+  if(drag==='p1'){P1={y:Y,z:Z};} else if(drag==='p2'){P2={y:Y,z:Z};} else {MIR={y:Math.min(Math.max(Y,0.6),3.0),z:Math.min(Math.max(Z,2.6),5.0)};}
+  draw();
+});
+sv.addEventListener('pointerup',function(){drag=null;});
+document.getElementById('tr').oninput=function(){TR=+this.value; document.getElementById('trv').textContent=TR.toFixed(2); draw();};
+document.getElementById('lm').oninput=function(){LM=+this.value; document.getElementById('lmv').textContent=LM; draw();};
+document.getElementById('p2on').onchange=function(){twoOn=this.checked; draw();};
+draw();
+</script>
+</body>
+</html>

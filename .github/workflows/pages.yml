@@ -30,7 +30,8 @@ jobs:
         run: |
           mkdir -p site/outputs site/_AGENTS
           cp -R dist/. site/
-          cp outputs/*.html outputs/*.css outputs/*.js outputs/*.mp4 site/outputs/
+          cp -R outputs/. site/outputs/
+          cp -R portfolio site/portfolio
           cp _AGENTS/CHINESE_SEASONAL_PHILOSOPHY_ATLAS.html site/_AGENTS/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

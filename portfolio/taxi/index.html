@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Человеческое такси — московский пилот v0.1</title>
+  <style>
+    :root{
+      --ink:#111416;--asphalt:#191e22;--panel:#20262b;--panel-2:#272e34;
+      --line:#3b444c;--soft:#8e9aa3;--paper:#e7eaec;--amber:#ffb21c;
+      --blue:#69aef8;--ice:#b7d8ff;--red:#ff696e;--ok:#93cda5;
+      --display:"Bahnschrift Condensed","Arial Narrow",sans-serif;
+      --body:"Segoe UI",Arial,sans-serif;--mono:Consolas,"Courier New",monospace;
+    }
+    *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--body);font-size:15px;line-height:1.45}
+    button,input,textarea{font:inherit} a{color:inherit} button{color:inherit}
+    .shell{min-height:100vh;background:linear-gradient(112deg,rgba(105,174,248,.035),transparent 38%),var(--ink)}
+    header{height:64px;display:grid;grid-template-columns:260px 1fr auto;align-items:center;border-bottom:1px solid var(--line);padding:0 24px;position:sticky;top:0;z-index:20;background:rgba(17,20,22,.94);backdrop-filter:blur(12px)}
+    .brand{font-family:var(--display);font-size:22px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;min-width:250px}.brand b{color:var(--amber);font-weight:700}.meta{font-family:var(--mono);font-size:11px;color:var(--soft);text-transform:uppercase;letter-spacing:.08em}
+    nav{display:flex;gap:4px;justify-content:center;min-width:620px}.nav-btn{border:0;background:transparent;padding:10px 13px;color:var(--soft);cursor:pointer;border-radius:5px}.nav-btn:hover,.nav-btn:focus-visible{background:var(--panel);color:var(--paper);outline:none}.nav-btn.active{color:var(--ink);background:var(--amber);font-weight:700}
+    .top-status{display:flex;gap:9px;align-items:center;white-space:nowrap}.dot{width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 4px rgba(255,178,28,.12)}
+    main{max-width:1720px;margin:auto;padding:22px 24px 32px}.panel{display:none}.panel.active{display:block}
+    .cockpit{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(330px,.72fr);gap:16px;min-height:calc(100vh - 108px)}
+    .hero{border:1px solid var(--line);background:var(--asphalt);position:relative;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;padding:28px}
+    .hero:after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(to bottom,#000,transparent 84%)}
+    .eyebrow{display:flex;gap:9px;align-items:center;color:var(--amber);font:12px var(--mono);text-transform:uppercase;letter-spacing:.12em;position:relative;z-index:1}.eyebrow:before{content:"";width:28px;border-top:2px solid var(--amber)}
+    h1{font-family:var(--display);font-size:clamp(54px,6vw,108px);font-weight:650;line-height:.86;letter-spacing:-.035em;text-transform:uppercase;max-width:980px;margin:34px 0 18px;position:relative;z-index:1}.hero-copy{max-width:780px;font-size:18px;color:#c8ced2;position:relative;z-index:1}.hero-copy strong{color:var(--paper)}
+    .hero-actions{display:flex;gap:10px;margin-top:22px;position:relative;z-index:1}.primary,.secondary{border:1px solid transparent;border-radius:5px;padding:12px 16px;font-weight:700;cursor:pointer}.primary{background:var(--amber);color:var(--ink)}.primary:hover{background:#ffc44f}.secondary{background:transparent;border-color:var(--line)}.secondary:hover{border-color:var(--paper)}
+    .corridor{margin-top:42px;position:relative;z-index:1}.corridor-title{display:flex;justify-content:space-between;font:11px var(--mono);color:var(--soft);text-transform:uppercase;letter-spacing:.08em}.rail{display:grid;grid-template-columns:repeat(4,1fr);position:relative;margin:22px 0 6px}.rail:before{content:"";position:absolute;top:8px;left:8px;right:8px;border-top:2px solid var(--line)}.station{position:relative;padding-top:25px;font-weight:650}.station:before{content:"";position:absolute;top:0;left:0;width:14px;height:14px;border-radius:50%;background:var(--asphalt);border:2px solid var(--amber);z-index:2}.station:nth-child(2):before,.station:nth-child(3):before{border-color:var(--blue)}.station small{display:block;color:var(--soft);font:10px var(--mono);margin-top:4px}.pulse{position:absolute;top:4px;left:31%;width:10px;height:10px;border-radius:50%;background:var(--amber);animation:pulse 2.2s infinite}.pulse.p2{left:72%;background:var(--blue);animation-delay:.7s}@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,178,28,.55)}70%{box-shadow:0 0 0 18px rgba(255,178,28,0)}100%{box-shadow:0 0 0 0 transparent}}
+    .side{display:grid;grid-template-rows:auto auto 1fr;gap:12px}.card{background:var(--panel);border:1px solid var(--line);padding:18px}.card h2,.section-title{font-family:var(--display);text-transform:uppercase;letter-spacing:.02em;margin:0 0 12px;font-size:27px}.decision{border-top:4px solid var(--amber)}.decision p{color:#c4cbd0}.decision strong{color:var(--paper)}
+    .numbers{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)}.number{background:var(--panel);padding:15px}.number b{display:block;font:30px var(--display);color:var(--paper)}.number span{font:10px var(--mono);color:var(--soft);text-transform:uppercase;letter-spacing:.06em}
+    .gates{display:grid;gap:9px}.gate{display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:9px;border-bottom:1px solid var(--line);padding:7px 0}.gate i{width:8px;height:8px;border-radius:50%;background:var(--soft)}.gate.ready i{background:var(--ok)}.gate.active i{background:var(--amber)}.tag{font:10px var(--mono);padding:4px 6px;background:var(--asphalt);color:var(--soft);text-transform:uppercase}.risk{color:var(--red)}
+    .workspace{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;min-height:calc(100vh - 110px)}.rail-menu{background:var(--asphalt);border:1px solid var(--line);padding:14px;align-self:start;position:sticky;top:86px}.rail-menu h3{font:12px var(--mono);color:var(--soft);letter-spacing:.1em;text-transform:uppercase;margin:4px 8px 12px}.rail-link{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--soft);padding:11px;border-left:2px solid transparent;cursor:pointer}.rail-link.active{color:var(--paper);background:var(--panel);border-left-color:var(--amber)}
+    .canvas{display:grid;gap:14px}.section-head{display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid var(--line);padding:8px 0 14px}.section-head p{margin:0;color:var(--soft);max-width:760px}.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .step-card{background:var(--panel);border:1px solid var(--line);padding:18px;min-height:160px}.step-card .label{font:10px var(--mono);color:var(--amber);letter-spacing:.1em;text-transform:uppercase}.step-card h3{margin:12px 0 8px;font-size:18px}.step-card p,.muted{color:var(--soft)}
+    .dispatch-grid{display:grid;grid-template-columns:minmax(330px,.82fr) minmax(0,1.18fr);gap:14px}.console{background:#0b0d0f;border:1px solid var(--line);padding:18px}.console label{font:11px var(--mono);color:var(--soft);text-transform:uppercase;letter-spacing:.08em}.console textarea{width:100%;min-height:112px;margin:9px 0 12px;background:var(--asphalt);border:1px solid var(--line);color:var(--paper);padding:12px;resize:vertical}.prefs{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 16px}.chip{border:1px solid var(--line);background:var(--panel);color:var(--soft);padding:7px 9px;border-radius:20px;cursor:pointer}.chip.on{border-color:var(--blue);color:var(--ice);background:rgba(105,174,248,.09)}
+    .transcript{font:12px var(--mono);color:var(--soft);padding:10px;border-left:2px solid var(--blue);background:rgba(105,174,248,.05);margin-bottom:14px}.transcript b{color:var(--ice)}
+    .drivers{display:grid;gap:10px}.driver{display:grid;grid-template-columns:62px 1fr 92px;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);padding:14px;transition:.2s}.driver.selected{border-color:var(--amber);background:linear-gradient(90deg,rgba(255,178,28,.09),var(--panel) 35%);transform:translateX(3px)}.avatar{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--panel-2);border:1px solid var(--line);font:21px var(--display)}.driver h3{margin:0 0 4px}.driver p{margin:0;color:var(--soft);font-size:13px}.score{text-align:right}.score b{font:36px var(--display)}.score span{display:block;color:var(--soft);font:9px var(--mono);text-transform:uppercase}.reason{grid-column:2/4;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.reason i{font-style:normal;font:10px var(--mono);color:var(--soft);border-top:2px solid var(--line);padding-top:5px}.selected .reason i{border-color:var(--amber)}
+    .rules{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.rule{background:var(--panel);border:1px solid var(--line);padding:15px}.rule b{font-family:var(--display);font-size:18px}.rule span{display:block;color:var(--soft);margin-top:7px;font-size:13px}
+    .warning{border:1px solid rgba(255,105,110,.55);background:rgba(255,105,110,.06);padding:14px;color:#ffc2c4}.source-list{display:grid;gap:8px}.source-list a{display:flex;justify-content:space-between;gap:20px;text-decoration:none;background:var(--panel);border:1px solid var(--line);padding:12px}.source-list a:hover{border-color:var(--blue)}.source-list small{color:var(--soft)}
+    .wave-board{background:#0b0d0f;border:1px solid var(--line);padding:18px;overflow:hidden}.wave-line{display:grid;grid-template-columns:repeat(4,1fr);position:relative;gap:12px;margin:22px 0}.wave-line:before{content:"";position:absolute;left:7%;right:7%;top:25px;border-top:2px solid var(--ok)}.wave-stop{position:relative;z-index:1;background:var(--panel);border:1px solid var(--line);padding:12px;padding-top:38px;min-height:116px}.wave-stop:before{content:"";position:absolute;top:18px;left:14px;width:12px;height:12px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 5px rgba(147,205,165,.12)}.wave-stop b{display:block}.wave-stop small{color:var(--soft)}
+    .league{display:grid;grid-template-columns:1.2fr repeat(2,1fr);gap:10px}.winner{background:var(--panel);border:1px solid var(--line);padding:18px;position:relative;overflow:hidden}.winner:first-child{border-top:4px solid var(--amber)}.place{font:58px var(--display);color:var(--amber);position:absolute;right:14px;top:1px;opacity:.32}.winner h3{margin:8px 0}.winner p{color:var(--soft);margin-bottom:0}.missions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.mission{border:1px solid var(--line);background:var(--panel);padding:15px}.mission time{font:10px var(--mono);color:var(--amber)}.invite-card{border:1px solid rgba(147,205,165,.45);background:radial-gradient(circle at 86% 15%,rgba(147,205,165,.16),transparent 28%),#101615;padding:22px}.invite-card .seal{display:inline-grid;place-items:center;width:54px;height:54px;border:1px solid var(--ok);border-radius:50%;color:var(--ok);font:24px var(--display);margin-bottom:14px}.invite-card h2{color:#dff5e5}
+    .signal-board{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,.75fr);gap:12px}.signal-stack{background:#0b0d0f;border:1px solid var(--line);padding:20px}.signal-layer{display:grid;grid-template-columns:120px 1fr auto;gap:14px;align-items:center;padding:15px 0;border-bottom:1px solid var(--line)}.signal-layer:last-child{border-bottom:0}.signal-layer b{font-family:var(--display);font-size:22px}.signal-layer p{margin:0;color:var(--soft)}.signal-icon{width:52px;height:52px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--blue);color:var(--ice);font:13px var(--mono)}.signal-layer.local .signal-icon{border-color:var(--ok);color:var(--ok);box-shadow:0 0 0 8px rgba(147,205,165,.06)}.signal-layer.backup .signal-icon{border-color:var(--amber);color:var(--amber)}
+    .verdict-list{display:grid;gap:8px}.verdict{display:grid;grid-template-columns:74px 1fr;gap:10px;align-items:start;background:var(--panel);border:1px solid var(--line);padding:12px}.verdict strong{font:10px var(--mono);text-transform:uppercase;padding:4px 6px;text-align:center}.verdict.go strong{background:rgba(147,205,165,.12);color:var(--ok)}.verdict.maybe strong{background:rgba(255,178,28,.11);color:var(--amber)}.verdict.no strong{background:rgba(255,105,110,.1);color:var(--red)}.verdict p{margin:0;color:var(--soft)}
+    .money-strip{display:grid;grid-template-columns:repeat(5,1fr);background:var(--line);gap:1px;border:1px solid var(--line)}.money-cell{background:var(--panel);padding:16px;min-height:120px}.money-cell b{display:block;font:34px var(--display);margin:6px 0;white-space:nowrap}.money-cell small{color:var(--soft)}.money-cell.state b{color:var(--blue)}.money-cell.operator b{color:var(--amber)}.money-cell.driver b{color:var(--ok)}
+    .obstacle-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.obstacle{background:var(--panel);border:1px solid var(--line);padding:15px}.obstacle h3{margin:8px 0}.obstacle p{color:var(--soft);font-size:13px}.cost-note{font:10px var(--mono);color:var(--soft);text-transform:uppercase;letter-spacing:.06em}
+    .footer-note{margin-top:14px;color:var(--soft);font:10px var(--mono);text-transform:uppercase;letter-spacing:.07em}
+    :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+    @media(max-width:1100px){header{grid-template-columns:1fr auto}.meta,header nav{display:none}.cockpit,.workspace,.dispatch-grid,.signal-board{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr;grid-template-rows:auto}.decision{grid-column:1/-1}.rail-menu{position:static;display:flex;overflow:auto}.rail-menu h3{display:none}.rail-link{white-space:nowrap;border-left:0;border-bottom:2px solid transparent}.rail-link.active{border-bottom-color:var(--amber)}.grid-3,.rules,.obstacle-grid{grid-template-columns:1fr 1fr}.money-strip{grid-template-columns:repeat(3,1fr)}}
+    @media(max-width:680px){main{padding:12px}.hero{padding:20px}.hero h1{font-size:52px}.side,.grid-3,.grid-2,.rules,.obstacle-grid,.money-strip{grid-template-columns:1fr}.corridor{overflow:auto}.rail{min-width:620px}.reason{grid-template-columns:1fr 1fr}.driver{grid-template-columns:48px 1fr 70px}.avatar{width:46px;height:46px}.score b{font-size:28px}.signal-layer{grid-template-columns:64px 1fr}.signal-layer .tag{grid-column:2}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}.pulse{animation:none}.driver{transition:none}}
+  </style>
+  <script src="../showcase-nav.js" defer></script>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand"><b>Ч</b>еловеческое такси</div>
+    <nav aria-label="Разделы проекта">
+      <button class="nav-btn active" data-panel="cockpit">Карта</button>
+      <button class="nav-btn" data-panel="pilot">Пилот</button>
+      <button class="nav-btn" data-panel="dispatch">Диспетчер</button>
+      <button class="nav-btn" data-panel="connect">Связь</button>
+      <button class="nav-btn" data-panel="trust">Доверие</button>
+      <button class="nav-btn" data-panel="community">Лига</button>
+      <button class="nav-btn" data-panel="defense">Защита</button>
+      <button class="nav-btn" data-panel="research">Радар</button>
+    </nav>
+    <div class="top-status"><span class="dot"></span><span class="meta">Москва · контур M–01 · v0.1</span></div>
+  </header>
+  <main>
+    <section id="cockpit" class="panel active">
+      <div class="cockpit">
+        <article class="hero">
+          <div>
+            <div class="eyebrow">Пилот водительской сети · Москва</div>
+            <h1>Диспетчерская,<br>которая слушает.</h1>
+            <p class="hero-copy"><strong>Не ещё один агрегатор.</strong> Доверенная сеть, где водитель видит условия, пассажир выбирает человеческий сервис, а каждое автоматическое назначение можно объяснить и оспорить.</p>
+            <div class="hero-actions">
+              <button class="primary" data-go="dispatch">Проверить назначение</button>
+              <button class="secondary" data-go="pilot">Открыть план пилота</button>
+            </div>
+          </div>
+          <div></div>
+          <div class="corridor">
+            <div class="corridor-title"><span>Первый рабочий коридор</span><span>≈ 5 км · уточнить полевым замером</span></div>
+            <div class="rail">
+              <span class="pulse"></span><span class="pulse p2"></span>
+              <div class="station">Дмитровская<small>Хлебозавод · Дизайн-завод</small></div>
+              <div class="station">Савёловская<small>транспортный узел</small></div>
+              <div class="station">Менделеевская<small>офисы · образование</small></div>
+              <div class="station">Новослободская<small>отели · клиники · бизнес</small></div>
+            </div>
+          </div>
+        </article>
+        <aside class="side">
+          <div class="card decision">
+            <div class="meta">Решение v0.1</div>
+            <h2>Начать с предзаказов и передачи</h2>
+            <p>Не открываем «такси на весь город». Подключаем <strong>3–5 источников повторного спроса</strong> и даём 30–50 водителям безопасно передавать заказы внутри доверенной сети.</p>
+          </div>
+          <div class="numbers">
+            <div class="number"><b>30–50</b><span>проверенных водителей</span></div>
+            <div class="number"><b>90</b><span>дней до go / no-go</span></div>
+            <div class="number"><b>3–5</b><span>партнёров спроса</span></div>
+            <div class="number"><b>0</b><span>штрафов за отказ</span></div>
+          </div>
+          <div class="card">
+            <h2>Готовность</h2>
+            <div class="gates">
+              <div class="gate ready"><i></i><span>География пилота</span><b class="tag">задана</b></div>
+              <div class="gate active"><i></i><span>Юридическая модель</span><b class="tag">проверка</b></div>
+              <div class="gate active"><i></i><span>Мировые аналоги</span><b class="tag">радар</b></div>
+              <div class="gate active"><i></i><span>Open-source основа</span><b class="tag">радар</b></div>
+              <div class="gate ready"><i></i><span>«Зелёная волна»</span><b class="tag">концепт</b></div>
+              <div class="gate"><i></i><span>Интервью водителей</span><b class="tag">следом</b></div>
+              <div class="gate"><i></i><span>Партнёры спроса</span><b class="tag">следом</b></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="pilot" class="panel"><div class="workspace"><aside class="rail-menu"><h3>Пилот 0–90</h3><button class="rail-link active">Контур</button><button class="rail-link">Спрос</button><button class="rail-link">Метрики</button></aside><div class="canvas">
+      <div class="section-head"><div><div class="eyebrow">Пилот</div><h2 class="section-title">Сначала доказать плотность доверия</h2></div><p>Пассажирское приложение не создаёт спрос. Спрос создают повторные партнёры, рекомендация и водители, которым выгодно передавать заказ, а не терять его.</p></div>
+      <div class="grid-3">
+        <article class="step-card"><span class="label">Дни 0–20</span><h3>Закрытое ядро</h3><p>15 водителей-основателей, правила допуска, ручная диспетчерская, 20–30 тестовых передач без денег внутри платформы.</p></article>
+        <article class="step-card"><span class="label">Дни 21–50</span><h3>Повторный спрос</h3><p>Отель, клиника, креативный кластер и локальный бизнес. Предзаказы через ссылку, QR и телефон.</p></article>
+        <article class="step-card"><span class="label">Дни 51–90</span><h3>Автоназначение</h3><p>Прозрачный скоринг, добровольное принятие, диспетчер-наблюдатель и измерение чистого дохода водителя.</p></article>
+      </div>
+      <div class="grid-2">
+        <article class="card"><h2>Стартовая ниша</h2><p><b>Предзаказ + доверенная передача после мероприятий и для гостей района.</b></p><p class="muted">Хлебозавод и Дизайн-завод подтверждают событийную активность у Дмитровской; Novotel подтверждает поток гостей у Менделеевской/Новослободской. Это кандидаты для интервью, не подписанные партнёры.</p></article>
+        <article class="card"><h2>Go / no-go</h2><div class="gates"><div class="gate"><i></i><span>≥ 60% заказов закрыты сетью</span><b class="tag">цель</b></div><div class="gate"><i></i><span>≥ 35% пассажиров вернулись</span><b class="tag">цель</b></div><div class="gate"><i></i><span>Доход/час не ниже альтернативы</span><b class="tag">обязательно</b></div><div class="gate"><i></i><span>Споры решены ≤ 24 часов</span><b class="tag">цель</b></div></div></article>
+      </div>
+      <div class="warning">Числа — стартовые гипотезы для проверки, а не обещанная экономика. Перед приёмом реальных заказов нужны правовая квалификация оператора, правила обработки данных и договорная схема.</div>
+    </div></div></section>
+
+    <section id="connect" class="panel"><div class="workspace"><aside class="rail-menu"><h3>Мобильная связь</h3><button class="rail-link active">Архитектура</button><button class="rail-link">Bluetooth</button><button class="rail-link">Резерв</button></aside><div class="canvas">
+      <div class="section-head"><div><div class="eyebrow">Мобильная схема</div><h2 class="section-title">Bluetooth — рукопожатие, не дорога</h2></div><p>Заказы, координаты, платежи и журнал идут через защищённый сервер. BLE помогает двум участникам узнать друг друга рядом, подтвердить передачу или вызвать помощь.</p></div>
+      <div class="signal-board">
+        <div class="signal-stack">
+          <div class="signal-layer"><div class="signal-icon">NET</div><div><b>Интернет + push</b><p>Основная биржа, «Зелёная волна», геопозиция, голосовой эфир, платежи и аудит.</p></div><span class="tag">основа</span></div>
+          <div class="signal-layer local"><div class="signal-icon">BLE</div><div><b>Bluetooth рядом</b><p>Короткоживущий токен передачи, подтверждение физического присутствия и дополнительный SOS-ретранслятор.</p></div><span class="tag">добавка</span></div>
+          <div class="signal-layer backup"><div class="signal-icon">SMS</div><div><b>SMS + диспетчер</b><p>Резерв при плохом интернете, потерянном push или невозможности пользоваться приложением.</p></div><span class="tag">резерв</span></div>
+        </div>
+        <div class="verdict-list">
+          <div class="verdict go"><strong>сначала</strong><p>Server + push + QR-передача. BLE добавлять только после проверки базового жизненного цикла заказа.</p></div>
+          <div class="verdict go"><strong>делать</strong><p>BLE-подтверждение «устройство с одноразовым токеном находится рядом». Личность подтверждает сервер, не MAC-адрес.</p></div>
+          <div class="verdict go"><strong>делать</strong><p>Локальная передача заказа после разрешения сервера и запись события в общий журнал.</p></div>
+          <div class="verdict maybe"><strong>позже</strong><p>Офлайн-обмен минимальным пакетом при краткой потере связи — без адреса пассажира в открытом эфире.</p></div>
+          <div class="verdict no"><strong>не делать</strong><p>Полноценную mesh-биржу заказов только на Bluetooth: она нестабильна, плохо наблюдаема и уязвима для подмены.</p></div>
+          <div class="verdict no"><strong>не делать</strong><p>Доверять MAC, имени устройства или RSSI как личности; транслировать маршрут, телефон либо другие ПДн в advertising.</p></div>
+        </div>
+      </div>
+      <div class="grid-3"><article class="step-card"><span class="label">iPhone</span><h3>Фон сильно ограничен</h3><p>Поиск и реклама BLE в фоне урезаются; Multipeer не годится как постоянная городская сеть. Надёжный сценарий — приложение открыто на 60–120 секунд.</p></article><article class="step-card"><span class="label">Android</span><h3>Гибче, но не бесконечно</h3><p>Есть filtered scan и foreground service, однако остаются разрешения, battery restrictions и возможность завершения процесса.</p></article><article class="step-card"><span class="label">SOS</span><h3>Сервер — главный</h3><p>Первый сигнал идёт через интернет, звонок или SMS. BLE может лишь дополнительно передать зашифрованный тревожный конверт соседнему участнику.</p></article></div>
+      <div class="warning">Bluetooth не отменяет статус службы заказа и не превращает передачу в «частный разговор». Если приложение принимает и передаёт заказ, применяются те же транспортные, договорные и информационные требования. MVP: server + push + QR; затем отдельный foreground BLE-пилот на реальных iPhone и Android.</div>
+    </div></div></section>
+
+    <section id="dispatch" class="panel"><div class="workspace"><aside class="rail-menu"><h3>ИИ-диспетчер</h3><button class="rail-link active">Живой пример</button><button class="rail-link">Правила</button><button class="rail-link">Апелляция</button></aside><div class="canvas">
+      <div class="section-head"><div><div class="eyebrow">Объяснимое назначение</div><h2 class="section-title">Система слышит просьбу, но не командует людьми</h2></div><p>Автоматизация предлагает лучший вариант. Водитель принимает добровольно, пассажир получает объяснение, диспетчер видит альтернативы.</p></div>
+      <div class="dispatch-grid">
+        <div class="console">
+          <label for="orderText">Голос / текст пассажира</label>
+          <textarea id="orderText">Я у Хлебозавода, через 20 минут нужно в отель у Новослободской. Два чемодана. Хочу ехать спокойно, без разговоров.</textarea>
+          <div class="transcript"><b>Распознано:</b> подача Дмитровская · через 20 мин · 2 чемодана · режим «тишина» · пункт назначения Новослободская.</div>
+          <label>Добровольные предпочтения поездки</label>
+          <div class="prefs"><button class="chip on">Тишина</button><button class="chip">Можно поговорить</button><button class="chip">Своя музыка</button><button class="chip on">Большой багаж</button><button class="chip">Питомец</button><button class="chip">Детское кресло</button></div>
+          <button id="assignBtn" class="primary">Рассчитать назначение</button>
+          <p class="footer-note">Вес предпочтений ограничен. Безопасность, доступность и добровольность выше совместимости.</p>
+        </div>
+        <div>
+          <div class="drivers" id="drivers">
+            <article class="driver" data-base="91"><div class="avatar">АК</div><div><h3>Алексей К. · Škoda Octavia</h3><p>4 мин до подачи · багаж 3 места · режим «тишина» подтверждён</p></div><div class="score"><b>91</b><span>соответствие</span></div><div class="reason"><i>Подача 96</i><i>Условия 100</i><i>Нагрузка 82</i><i>Доверие 90</i></div></article>
+            <article class="driver" data-base="86"><div class="avatar">МИ</div><div><h3>Марина И. · Kia K5</h3><p>6 мин до подачи · багаж 2 места · английский язык</p></div><div class="score"><b>86</b><span>соответствие</span></div><div class="reason"><i>Подача 88</i><i>Условия 90</i><i>Нагрузка 81</i><i>Доверие 93</i></div></article>
+            <article class="driver" data-base="79"><div class="avatar">РС</div><div><h3>Роман С. · Chery Tiggo 7</h3><p>8 мин до подачи · большой багажник · высокая нагрузка за смену</p></div><div class="score"><b>79</b><span>соответствие</span></div><div class="reason"><i>Подача 74</i><i>Условия 98</i><i>Нагрузка 61</i><i>Доверие 88</i></div></article>
+          </div>
+          <div id="decisionText" class="card" style="margin-top:10px"><b>Нажмите «Рассчитать назначение».</b><p class="muted">Система выделит кандидата и покажет причину. В реальном пилоте веса и журнал решений доступны совету водителей.</p></div>
+        </div>
+      </div>
+      <div class="wave-board">
+        <div class="section-head"><div><div class="eyebrow">Закрытый контур</div><h2 class="section-title">«Зелёная волна» соединяет поездки</h2></div><p>Следующий заказ предлагается до завершения текущего, если путь подачи логично продолжает маршрут. Система учитывает отдых, пожелания водителя и справедливость распределения.</p></div>
+        <div class="wave-line">
+          <div class="wave-stop"><b>09:20 · Дмитровская</b><small>текущий пассажир сел</small></div>
+          <div class="wave-stop"><b>09:36 · Новослободская</b><small>высадка · без ожидания</small></div>
+          <div class="wave-stop"><b>09:40 · Менделеевская</b><small>следующий пассажир · 650 м</small></div>
+          <div class="wave-stop"><b>10:05 · Белорусская</b><small>конец цепочки · перерыв</small></div>
+        </div>
+        <p class="footer-note">Критерий успеха: меньше пустого пробега без принуждения и без передачи пассажирских данных лишним участникам.</p>
+      </div>
+    </div></div></section>
+
+    <section id="trust" class="panel"><div class="workspace"><aside class="rail-menu"><h3>Доверие</h3><button class="rail-link active">Уровни заказов</button><button class="rail-link">Репутация</button><button class="rail-link">Поездка по душе</button></aside><div class="canvas">
+      <div class="section-head"><div><div class="eyebrow">Доверенная сеть</div><h2 class="section-title">Репутация принадлежит человеку</h2></div><p>Не одна секретная звезда, а проверяемые показатели. Данные можно выгрузить; жалобу можно оспорить; отказ от заказа не наказывается.</p></div>
+      <div class="rules"><article class="rule"><b>Из рук в руки</b><span>Конкретному коллеге. Передающий остаётся поручителем цепочки.</span></article><article class="rule"><b>Круг</b><span>Небольшая группа водителей, уже работавших друг с другом.</span></article><article class="rule"><b>Пул</b><span>Все проверенные водители, подходящие по условиям заказа.</span></article><article class="rule"><b>Партнёрский</b><span>Заказы от отеля, клиники, пространства или компании.</span></article><article class="rule"><b>Спасение</b><span>Поломка, ДТП, срочная замена или помощь участнику сети.</span></article></div>
+      <div class="grid-2"><article class="card"><h2>Рейтинг без магии</h2><p>Личность и допуски · безопасность · выполнение принятых заказов · сервис · доверие коллег · история разрешения споров.</p></article><article class="card"><h2>Совместимость</h2><p>Тишина или разговор, музыка, язык, знание города, багаж, детское кресло, животные. Только добровольные параметры поездки — не социальный скоринг людей.</p></article></div>
+    </div></div></section>
+
+    <section id="community" class="panel"><div class="workspace"><aside class="rail-menu"><h3>Лига водителей</h3><button class="rail-link active">Лидеры</button><button class="rail-link">Общие дела</button><button class="rail-link">Зелёная волна</button></aside><div class="canvas">
+      <div class="section-head"><div><div class="eyebrow">Признание и участие</div><h2 class="section-title">Почёт получают не за гонку, а за отношение</h2></div><p>Лига видна пассажирам и сообществу. Служебная репутация остаётся отдельной: первое место не даёт обойти безопасность, правила или справедливое распределение.</p></div>
+      <div class="league">
+        <article class="winner"><span class="place">01</span><span class="label">Самый доброжелательный</span><h3>Марина И.</h3><p>Пассажиры чаще всего отмечали спокойствие, внимание и помощь с багажом.</p></article>
+        <article class="winner"><span class="place">02</span><span class="label">Знаток Москвы</span><h3>Алексей К.</h3><p>Лучшие городские истории и уверенная помощь гостям района.</p></article>
+        <article class="winner"><span class="place">03</span><span class="label">Наставник месяца</span><h3>Роман С.</h3><p>Помог четырём новым участникам пройти вводный маршрут.</p></article>
+      </div>
+      <div class="section-head"><div><h2 class="section-title">Календарь общих дел</h2></div><p>Каждая акция имеет координатора, партнёра, согласие участников и открытый итог без публикации чувствительных данных пассажиров.</p></div>
+      <div class="missions">
+        <article class="mission"><time>РАЗ В МЕСЯЦ</time><h3>Добрый маршрут</h3><p class="muted">Бесплатные или льготные поездки по заявкам проверенного социального партнёра.</p></article>
+        <article class="mission"><time>ПО СУББОТАМ</time><h3>Скидочный час</h3><p class="muted">Ограниченное окно, понятный бюджет акции, водитель заранее подтверждает участие.</p></article>
+        <article class="mission"><time>РАЗ В КВАРТАЛ</time><h3>Общий сбор</h3><p class="muted">Отчёт по деньгам, выбор правил, награды, обучение и разбор сложных случаев.</p></article>
+        <article class="mission"><time>ПО ЗАПРОСУ</time><h3>Колонна помощи</h3><p class="muted">Организованная перевозка для больницы, фонда или городского события.</p></article>
+      </div>
+      <div class="grid-2">
+        <article class="invite-card"><div class="seal">ЗВ</div><div class="meta">Приложение по приглашению</div><h2>«Зелёная волна»</h2><p>Доступ получает проверенный участник, прошедший обучение и взявший на себя правила взаимопомощи. Внутри — цепочки заказов, взаимная подстраховка, голосовой помощник и закрытая связь.</p></article>
+        <article class="card"><h2>Что даёт статус</h2><p>Ранний доступ к плановым цепочкам, обучение, знак доверия и право наставничества.</p><h2 style="margin-top:20px">Чего он не даёт</h2><p class="muted">Скрытых тарифов, обхода очереди, доступа к лишним данным или иммунитета от правил.</p></article>
+      </div>
+    </div></div></section>
+
+    <section id="defense" class="panel"><div class="workspace"><aside class="rail-menu"><h3>Защита</h3><button class="rail-link active">Структура</button><button class="rail-link">6% ≠ налог</button><button class="rail-link">Стоп-гейты</button></aside><div class="canvas">
+      <div class="section-head"><div><div class="eyebrow">Три независимых контура</div><h2 class="section-title">Союз не должен зависеть от одной кнопки</h2></div><p>Членское представительство, операционная платформа и взаимопомощь разводятся по ответственности, деньгам и управлению.</p></div>
+      <div class="grid-3"><article class="step-card"><span class="label">Участники</span><h3>Союз / ассоциация</h3><p>Представительство, правила, выборы, юридическая помощь и публичный кодекс.</p></article><article class="step-card"><span class="label">Операции</span><h3>Оператор биржи</h3><p>Заказы, диспетчеризация, договоры, данные, расчёты и обязательные реестры.</p></article><article class="step-card"><span class="label">Резерв</span><h3>Фонд взаимопомощи</h3><p>Защита, экстренные случаи и прозрачная отдельная отчётность.</p></article></div>
+      <div class="warning"><b>Критические проверки:</b> статус службы заказа легкового такси; московские реестры; форма участия самозанятых и ИП; антимонопольный риск общей цены или бойкота; персональные данные; платежная схема. Страница не является юридическим заключением.</div>
+      <div class="grid-2"><article class="card"><h2>Практическая устойчивость</h2><p>Веб-приложение + телефонная диспетчерская + SMS-резерв. Экспорт профиля. Журнал назначений. Независимая апелляция. Никакой эксклюзивности.</p></article><article class="card"><h2>Bluetooth — резерв</h2><p>Личная передача заказа рядом, подтверждение встречи и сигнал помощи. Не основной канал: радиус и фоновые ограничения телефона делают его ненадёжным.</p></article></div>
+      <div class="grid-3"><article class="step-card"><span class="label">До поездок</span><h3>ООО в реестре</h3><p>Закрытая сеть и Bluetooth не отменяют статус службы заказа. Ассоциация защищает участников; отдельный оператор принимает и переназначает заказы.</p></article><article class="step-card"><span class="label">Данные и деньги</span><h3>Не держать лишнее</h3><p>Российский контур данных, минимальные доступы и лицензированный платёжный партнёр вместо собственного кошелька.</p></article><article class="step-card"><span class="label">01.10.2026</span><h3>Платформенный закон</h3><p>289-ФЗ ещё не действует на дату карты, но договоры и интерфейс нужно заранее проверить под новые требования.</p></article></div>
+      <div class="section-head"><div><h2 class="section-title">4/6% налога и 6% оператору — разные деньги</h2></div><p>Налог платит перевозчик по своему режиму. Комиссия оплачивает платформу. Автомобильные расходы остаются у водителя независимо от агрегатора.</p></div>
+      <div class="money-strip">
+        <div class="money-cell"><span class="meta">Цена поездки</span><b>1 000 ₽</b><small>Условный пример для сравнения потоков.</small></div>
+        <div class="money-cell state"><span class="meta">НПД с физлица</span><b>4%</b><small>40 ₽. С юрлица или ИП — 6%. Это налог водителя, не комиссия сервиса.</small></div>
+        <div class="money-cell operator"><span class="meta">Оператор</span><b>до 6%</b><small>60 ₽ на платежи, карты, связь, поддержку, безопасность и развитие.</small></div>
+        <div class="money-cell driver"><span class="meta">До авторасходов</span><b>≈ 900 ₽</b><small>Если комиссия 6% и НПД 4%; точная кассовая схема влияет на расчёт.</small></div>
+        <div class="money-cell"><span class="meta">Из 900 ₽</span><b>не прибыль</b><small>Топливо, мойка, ремонт, амортизация, страховки, мед- и техконтроль.</small></div>
+      </div>
+      <p class="cost-note">Пример не является тарифом или налоговым заключением. Он показывает, почему «одни 6% — и всё» юридически и экономически не существует.</p>
+      <div class="section-head"><div><h2 class="section-title">Когда потолок 6% действительно работает</h2></div><p>Числа ниже — чувствительная модель, а не обещание. Их нужно заменить данными первых 300–500 поездок и коммерческими предложениями банков.</p></div>
+      <div class="grid-3">
+        <article class="step-card"><span class="label">Pure 6% · гипотеза</span><h3>42 ₽ с заказа 700 ₽</h3><p>После дешёвого direct/СБП-платежа и переменных расходов остаётся примерно 12–28 ₽ contribution. Карточный marketplace может съесть почти всю комиссию.</p></article>
+        <article class="step-card"><span class="label">Break-even</span><h3>≈ 12 500 заказов / месяц</h3><p>При fixed cost 300 тыс. ₽ и contribution 24 ₽. Это около 9,6 заказа в день на каждого из 50 водителей; при 30 водителях — около 16.</p></article>
+        <article class="step-card"><span class="label">Пилотный вариант</span><h3>5 000 ₽ + 3%</h3><p>При 50 водителях и 5 заказах в день может приблизиться к нулю. Реальная all-in нагрузка около 8,5% GMV и должна показываться именно так.</p></article>
+      </div>
+      <div class="grid-2"><article class="card"><h2>Платёжный путь A · рекомендуемый</h2><p>Пассажир платит перевозчику напрямую через СБП/наличные; оператор отдельно списывает свою комиссию. Дешевле, но нужны сверка, возвраты и контроль задолженности.</p></article><article class="card"><h2>Платёжный путь B · удобный, но дорогой</h2><p>Marketplace/split упрощает UX, но публичная карточная ставка около 4% может оставить из потолка 6% меньше двух пунктов на всю платформу.</p></article></div>
+      <div class="warning">NO-GO для обещания «всегда 6%»: 30 водителей, круглосуточная поддержка, обязательный карточный marketplace и отсутствие якорного финансирования. Такая математика не сходится.</div>
+      <div class="section-head"><div><h2 class="section-title">Что реально мешает забрать работу себе</h2></div><p>Не запрет как таковой, а необходимость самим стать устойчивой службой и ежедневно выполнять её обязанности.</p></div>
+      <div class="obstacle-grid">
+        <article class="obstacle"><span class="label">Спрос</span><h3>Плотность заказов</h3><p>Без отелей, клиник, компаний и повторных клиентов даже хорошее приложение оставит машины без работы.</p></article>
+        <article class="obstacle"><span class="label">Право</span><h3>Оператор и реестры</h3><p>Отдельное юрлицо, московский реестр службы заказа, проверка перевозчиков и обязательные журналы.</p></article>
+        <article class="obstacle"><span class="label">24 / 7</span><h3>Поддержка и аварии</h3><p>Возвраты, забытые вещи, ДТП, жалобы, блокировки, мошенничество и ручная диспетчеризация.</p></article>
+        <article class="obstacle"><span class="label">Экономика</span><h3>Малая комиссия</h3><p>6% работает только при дешёвом привлечении спроса, масштабе, подписке или якорных контрактах.</p></article>
+        <article class="obstacle"><span class="label">Данные</span><h3>ПДн и безопасность</h3><p>Российское хранение, ограничение доступов, согласия, реагирование на утечки и защита адресов.</p></article>
+        <article class="obstacle"><span class="label">Деньги</span><h3>Чеки и платежи</h3><p>Понятно указать поставщика поездки, комиссию оператора и использовать банк или лицензированного партнёра.</p></article>
+        <article class="obstacle"><span class="label">Конкуренция</span><h3>Без сговора</h3><p>Союз не должен превращаться в обязательную общую цену, раздел рынка или коллективный бойкот.</p></article>
+        <article class="obstacle"><span class="label">Управление</span><h3>Власть водителей</h3><p>Устав, выборный совет, аудит комиссии, право на данные и процедура смены технического оператора.</p></article>
+      </div>
+      <div class="section-head"><div><h2 class="section-title">До первого платного заказа</h2></div><p>Закрытый клуб, Bluetooth и передача «из рук в руки» не заменяют эти стоп-гейты.</p></div>
+      <div class="gates">
+        <div class="gate"><i></i><span>Ассоциация и ООО-оператор юридически оформлены; контроль водителей и предел комиссии закреплены</span><b class="tag">обязательно</b></div>
+        <div class="gate"><i></i><span>ООО внесено в московский реестр служб заказа; способы приёма заказов и базы указаны корректно</span><b class="tag">обязательно</b></div>
+        <div class="gate"><i></i><span>Каждый перевозчик, водитель и автомобиль проверены; аттестация, ОСАГО-такси и ОСГОП действуют</span><b class="tag">обязательно</b></div>
+        <div class="gate"><i></i><span>Подписаны договоры, оферта, правила тарифа, отмен, рейтинга, передачи и апелляции</span><b class="tag">обязательно</b></div>
+        <div class="gate"><i></i><span>КИС «АРТ», журнал заказов, российский контур данных и реагирование на утечки готовы</span><b class="tag">обязательно</b></div>
+        <div class="gate"><i></i><span>Банк, бухгалтер и юрист письменно подтвердили агентскую, чековую и налоговую схему</span><b class="tag">обязательно</b></div>
+        <div class="gate"><i></i><span>После 1 октября 2026 года повторно проверена применимость 289-ФЗ о платформенной экономике</span><b class="tag">контроль</b></div>
+      </div>
+      <div class="source-list">
+        <a href="https://publication.pravo.gov.ru/Document/View/0001202212290039" target="_blank" rel="noreferrer"><span>580-ФЗ · организация перевозок легковым такси</span><small>официальная публикация</small></a>
+        <a href="https://transport.mos.ru/auto" target="_blank" rel="noreferrer"><span>Московский транспорт · такси и реестры</span><small>официальный городской портал</small></a>
+        <a href="https://npd.nalog.ru/" target="_blank" rel="noreferrer"><span>ФНС · налог на профессиональный доход</span><small>4% / 6%, лимиты и правила</small></a>
+        <a href="https://www.cbr.ru/press/event/?id=17265" target="_blank" rel="noreferrer"><span>Банк России · ОСГОП для такси</span><small>обязательное страхование</small></a>
+        <a href="https://publication.pravo.gov.ru/Document/View/0001202507310020" target="_blank" rel="noreferrer"><span>289-ФЗ · платформенная экономика</span><small>вступает 01.10.2026</small></a>
+      </div>
+    </div></div></section>
+
+    <section id="research" class="panel"><div class="workspace"><aside class="rail-menu"><h3>Исследования</h3><button class="rail-link active">Локальный спрос</button><button class="rail-link">Мировые модели</button><button class="rail-link">Open source</button></aside><div class="canvas">
+      <div class="section-head"><div><div class="eyebrow">Радар</div><h2 class="section-title">Факты, аналоги и переиспользование</h2></div><p>Мировые модели и код проверены отдельно. Вывод: собственный канал повторного спроса важнее низкой комиссии, а оптимизатор маршрутов важнее модного «чёрного ящика».</p></div>
+      <div class="grid-3"><article class="step-card"><span class="label">Подтверждено</span><h3>Дмитровская</h3><p>Хлебозавод и Дизайн-завод работают как общественные и событийные пространства рядом с метро.</p></article><article class="step-card"><span class="label">Подтверждено</span><h3>Новослободская</h3><p>Отель бизнес-класса у Менделеевской/Новослободской — возможный источник повторных трансферов.</p></article><article class="step-card"><span class="label">Гипотеза</span><h3>Мост между кластерами</h3><p>Предзаказы гостей, вечерние выезды после событий и поездки сотрудников требуют интервью и полевого замера.</p></article></div>
+      <div class="source-list">
+        <a href="https://design-zavod.ru/" target="_blank" rel="noreferrer"><span>Дизайн-завод · официальный сайт</span><small>события и резиденты</small></a>
+        <a href="https://hlebozavod9.ru/" target="_blank" rel="noreferrer"><span>Хлебозавод №9 · официальный сайт</span><small>пространство у Дмитровской</small></a>
+        <a href="https://novotelmoscowcenter.ru/" target="_blank" rel="noreferrer"><span>Novotel Москва Центр · официальный сайт</span><small>гости у Новослободской</small></a>
+        <a href="https://publication.pravo.gov.ru/Document/View/0001202212290039" target="_blank" rel="noreferrer"><span>Федеральный закон №580-ФЗ</span><small>официальная публикация</small></a>
+      </div>
+      <div class="section-head"><div><h2 class="section-title">Что уже доказано в мире</h2></div><p>Это не копирование одного сервиса, а сборка проверенных механизмов.</p></div>
+      <div class="grid-3"><article class="step-card"><span class="label">The Drivers Cooperative</span><h3>Водительское управление</h3><p>Контрактный и медицинский спрос помогает кооперативу не зависеть только от мгновенных городских заказов.</p></article><article class="step-card"><span class="label">Wingz</span><h3>Любимый водитель</h3><p>Предзаказ и личная команда водителей превращают хорошее обслуживание в повторные отношения.</p></article><article class="step-card"><span class="label">RideAustin</span><h3>Предупреждение</h3><p>Симпатия города, благотворительность и дешёвая технология не спасают без защищённого канала спроса.</p></article></div>
+      <div class="section-head"><div><h2 class="section-title">Техническая сборка v1</h2></div><p>Не форк огромной платформы и не LLM в центре принятия решений. Небольшое проверяемое ядро.</p></div>
+      <div class="grid-3"><article class="step-card"><span class="label">Заказы</span><h3>PostGIS + журнал</h3><p>Геопоиск, атомарное принятие, история переназначений и выгружаемые объяснения.</p></article><article class="step-card"><span class="label">Маршруты</span><h3>OSRM или Valhalla</h3><p>Сравнить на московских маршрутах и выбрать один движок по ETA, качеству и стоимости эксплуатации.</p></article><article class="step-card"><span class="label">Зелёная волна</span><h3>VROOM / OR-Tools</h3><p>Цепочки предзаказов и временные окна. ML позже — для прогноза спроса, но не для скрытого наказания людей.</p></article></div>
+      <div class="source-list">
+        <a href="https://drivers.coop/" target="_blank" rel="noreferrer"><span>The Drivers Cooperative</span><small>driver-owned модель</small></a>
+        <a href="https://www.wingz.me/" target="_blank" rel="noreferrer"><span>Wingz</span><small>favorite driver и предзаказы</small></a>
+        <a href="https://github.com/nammayatri/nammayatri" target="_blank" rel="noreferrer"><span>Namma Yatri · GitHub</span><small>главный архитектурный референс</small></a>
+        <a href="https://github.com/Project-OSRM/osrm-backend" target="_blank" rel="noreferrer"><span>OSRM</span><small>маршруты и матрицы ETA</small></a>
+        <a href="https://github.com/VROOM-Project/vroom" target="_blank" rel="noreferrer"><span>VROOM</span><small>цепочки и временные окна</small></a>
+        <a href="https://publication.pravo.gov.ru/Document/View/0001202507310020" target="_blank" rel="noreferrer"><span>Федеральный закон №289-ФЗ</span><small>платформенная экономика</small></a>
+      </div>
+      <p class="footer-note">Статус: проектная карта v0.1 · факты проверены 18.07.2026 · гипотезы требуют интервью</p>
+    </div></div></section>
+  </main>
+</div>
+<script>
+  const panels=[...document.querySelectorAll('.panel')];
+  const nav=[...document.querySelectorAll('.nav-btn')];
+  function openPanel(id){panels.forEach(p=>p.classList.toggle('active',p.id===id));nav.forEach(b=>b.classList.toggle('active',b.dataset.panel===id));window.scrollTo({top:0,behavior:'smooth'});}
+  nav.forEach(b=>b.addEventListener('click',()=>openPanel(b.dataset.panel)));
+  document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>openPanel(b.dataset.go)));
+  document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>c.classList.toggle('on')));
+  const assign=document.getElementById('assignBtn');
+  assign.addEventListener('click',()=>{
+    const cards=[...document.querySelectorAll('.driver')];
+    cards.forEach(c=>c.classList.remove('selected'));
+    assign.disabled=true;assign.textContent='Сверяем условия…';
+    setTimeout(()=>{
+      cards[0].classList.add('selected');
+      document.getElementById('decisionText').innerHTML='<b>Предложение №1: Алексей К.</b><p class="muted">Ближе всех, полностью подходит для багажа и режима «тишина», при этом его нагрузка за смену ниже, чем у альтернатив. Сначала заказ предлагается Алексею на 18 секунд. Отказ не влияет на рейтинг — затем система обращается к Марине.</p>';
+      assign.disabled=false;assign.textContent='Пересчитать назначение';
+    },650);
+  });
+  const query=new URLSearchParams(location.search);
+  if(query.get('panel')) openPanel(query.get('panel'));
+  if(query.get('assign')==='1') setTimeout(()=>assign.click(),220);
+</script>
+</body>
+</html>
