@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Тим Градов — живопись, свет и камерная режиссура показа." />
+  <meta name="theme-color" content="#07090a" />
+  <meta property="og:title" content="Тим Градов — живопись в свете" />
+  <meta property="og:description" content="Картина как живая световая сцена." />
+  <meta property="og:image" content="assets/tim-gradov-light-cycle-poster.jpg" />
+  <title>Тим Градов — живопись в свете</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2307090a'/%3E%3Cpath d='M13 16h38M32 16v34M20 50h24' stroke='%23e7ad59' stroke-width='4'/%3E%3C/svg%3E" />
+  <script src="../showcase-nav.js" defer></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --black: #07090a;
+      --coal: #0c1012;
+      --coal-soft: #111619;
+      --ivory: #f0eadf;
+      --muted: #9a9b96;
+      --line: rgba(240, 234, 223, .15);
+      --line-strong: rgba(240, 234, 223, .3);
+      --amber: #d8a45d;
+      --cyan: #54b3b4;
+      --coral: #d65e45;
+      --green: #759877;
+      --ease: cubic-bezier(.22, 1, .36, 1);
+      --serif: "Bodoni MT", "Palatino Linotype", Georgia, serif;
+      --sans: Bahnschrift, "Arial Narrow", sans-serif;
+      --mono: "Cascadia Mono", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-snap-type: y mandatory; background: var(--black); }
+    body { margin: 0; overflow-x: hidden; color: var(--ivory); background: var(--black); font-family: var(--sans); }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      pointer-events: none;
+      opacity: .14;
+      background-image:
+        radial-gradient(circle at 20% 30%, rgba(255,255,255,.12) 0 .5px, transparent .8px),
+        radial-gradient(circle at 70% 65%, rgba(255,255,255,.08) 0 .5px, transparent .8px);
+      background-size: 5px 5px, 7px 7px;
+      mix-blend-mode: soft-light;
+    }
+    button, a, input { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; }
+    button { color: inherit; }
+    img, video { display: block; }
+    ::selection { color: var(--black); background: var(--amber); }
+
+    .skip-link {
+      position: fixed;
+      left: 18px;
+      top: -60px;
+      z-index: 120;
+      padding: 12px 16px;
+      color: var(--black);
+      background: var(--ivory);
+      transition: top .2s ease;
+    }
+    .skip-link:focus { top: 12px; }
+
+    .topbar {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 60;
+      height: 76px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 0 max(30px, calc((100vw - 1460px) / 2));
+      border-bottom: 1px solid var(--line);
+      background: rgba(7, 9, 10, .76);
+      backdrop-filter: blur(22px) saturate(1.15);
+    }
+    .monogram { font: 400 25px/1 var(--serif); letter-spacing: .09em; text-decoration: none; }
+    .nav { display: flex; align-items: center; gap: clamp(20px, 2.2vw, 38px); }
+    .nav a {
+      position: relative;
+      padding: 30px 0 27px;
+      color: var(--muted);
+      text-decoration: none;
+      font: 500 11px/1 var(--mono);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      transition: color .3s ease;
+    }
+    .nav a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 100%;
+      bottom: 19px;
+      height: 1px;
+      background: var(--amber);
+      transition: right .45s var(--ease);
+    }
+    .nav a:hover, .nav a.active { color: var(--ivory); }
+    .nav a:hover::after, .nav a.active::after { right: 0; }
+    .top-note { justify-self: end; color: var(--muted); font: 10px/1 var(--mono); letter-spacing: .12em; }
+
+    .room {
+      position: relative;
+      min-height: 100dvh;
+      padding: 108px max(30px, calc((100vw - 1460px) / 2)) 42px;
+      overflow: hidden;
+      scroll-snap-align: start;
+      isolation: isolate;
+    }
+    .room::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      opacity: .8;
+      background:
+        radial-gradient(circle at 78% 42%, rgba(45, 105, 128, .12), transparent 31%),
+        linear-gradient(140deg, var(--black), #090c0e 56%, #07090a);
+    }
+    .room-index {
+      position: absolute;
+      right: 20px;
+      top: 110px;
+      color: rgba(240, 234, 223, .28);
+      font: 10px/1 var(--mono);
+      letter-spacing: .19em;
+      writing-mode: vertical-rl;
+    }
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .85s var(--ease), transform .85s var(--ease); }
+    .room.is-active .reveal { opacity: 1; transform: translateY(0); }
+    .room.is-active .delay-1 { transition-delay: .08s; }
+    .room.is-active .delay-2 { transition-delay: .16s; }
+    .room.is-active .delay-3 { transition-delay: .24s; }
+
+    .eyebrow { color: var(--amber); font: 500 10px/1.3 var(--mono); letter-spacing: .17em; text-transform: uppercase; }
+    .display { font-family: var(--serif); font-weight: 400; letter-spacing: -.052em; text-wrap: balance; }
+    .lead { color: #bbb8b0; font-size: clamp(16px, 1.12vw, 20px); line-height: 1.58; text-wrap: pretty; }
+    .btn {
+      min-height: 45px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 18px;
+      border: 1px solid var(--line-strong);
+      color: var(--ivory);
+      background: rgba(12, 16, 18, .44);
+      text-decoration: none;
+      cursor: pointer;
+      font: 500 10px/1 var(--mono);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      transition: transform .25s var(--ease), border-color .25s ease, color .25s ease, background .25s ease;
+    }
+    .btn.primary { color: var(--black); border-color: var(--ivory); background: var(--ivory); }
+    .btn:hover { color: var(--amber); border-color: var(--amber); transform: translateY(-2px); }
+    .btn.primary:hover { color: var(--black); background: var(--amber); }
+    .btn:active { transform: translateY(0) scale(.98); }
+    :focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; }
+
+    .hero-grid {
+      width: min(1460px, 100%);
+      min-height: calc(100dvh - 150px);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(360px, .76fr) minmax(640px, 1.24fr);
+      gap: clamp(34px, 5vw, 92px);
+      align-items: center;
+    }
+    .hero-copy { position: relative; z-index: 3; padding-bottom: 5vh; }
+    .hero h1 { margin: 23px 0 25px; font-size: clamp(82px, 8vw, 142px); line-height: .75; }
+    .hero h1 span { display: block; margin-left: .58em; color: transparent; -webkit-text-stroke: 1px rgba(240,234,223,.75); }
+    .hero .lead { max-width: 500px; margin: 0 0 31px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .hero-note { margin-top: 25px; max-width: 460px; display: flex; gap: 12px; color: var(--muted); font: 10px/1.55 var(--mono); }
+    .hero-note::before { content: ""; width: 34px; height: 1px; margin-top: 7px; flex: 0 0 auto; background: var(--line-strong); }
+
+    .cinema-shell { position: relative; padding: 22px 0 36px 34px; }
+    .cinema-shell::before {
+      content: "";
+      position: absolute;
+      inset: 0 4% 12px 0;
+      border: 1px solid var(--line);
+      transform: rotate(-1.2deg);
+    }
+    .cinema {
+      --px: 50%;
+      --py: 50%;
+      position: relative;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: #030506;
+      box-shadow: 0 46px 130px rgba(0,0,0,.68), 0 0 90px rgba(31,92,113,.11);
+    }
+    .cinema video { width: 100%; height: 100%; object-fit: cover; }
+    .cinema::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: .34;
+      background: radial-gradient(circle at var(--px) var(--py), rgba(116,206,214,.15), transparent 27%);
+      mix-blend-mode: screen;
+    }
+    .cinema-labels { position: absolute; inset: 15px 17px auto; z-index: 3; display: flex; justify-content: space-between; color: rgba(240,234,223,.72); font: 9px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+    .cinema-state { color: var(--amber); }
+    .hero-toggle { position: absolute; right: 16px; bottom: 16px; z-index: 4; min-height: 39px; padding-inline: 14px; background: rgba(7,9,10,.7); backdrop-filter: blur(12px); }
+    .light-scale { position: absolute; left: 24px; right: 24px; bottom: 10px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; color: var(--muted); font: 8px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+    .light-scale span { position: relative; padding-top: 10px; }
+    .light-scale span::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 1px; background: var(--line); }
+    .light-scale span:nth-child(2)::before { background: var(--cyan); }
+    .light-scale span:nth-child(3)::before { background: var(--amber); }
+    .light-scale span:nth-child(4)::before { background: var(--coral); }
+    .light-scale span:nth-child(5)::before { background: var(--green); }
+
+    .collection::before { background: radial-gradient(circle at 24% 58%, rgba(216,164,93,.08), transparent 32%), #080b0d; }
+    .section-head {
+      width: min(1240px, 100%);
+      margin: 0 auto 24px;
+      display: flex;
+      justify-content: space-between;
+      gap: 36px;
+      align-items: end;
+    }
+    .section-head h2 { margin: 10px 0 0; font-size: clamp(48px, 5vw, 84px); line-height: .86; }
+    .section-head p { max-width: 490px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; text-wrap: pretty; }
+    .section-side { max-width: 520px; display: grid; gap: 14px; justify-items: start; }
+    .section-tools { display: flex; flex-wrap: wrap; gap: 10px; }
+    .collection-grid {
+      width: min(1240px, 100%);
+      height: min(660px, calc(100dvh - 250px));
+      min-height: 520px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1.28fr) minmax(350px, .72fr);
+      border: 1px solid var(--line);
+      background: rgba(7,9,10,.42);
+    }
+    .work-media { position: relative; min-width: 0; overflow: hidden; display: grid; place-items: center; background: #050708; }
+    .work-media::before { content: ""; position: absolute; inset: 8%; border: 1px solid rgba(240,234,223,.08); pointer-events: none; }
+    .work-media::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 45%, transparent 42%, rgba(0,0,0,.52) 100%); }
+    .work-image { width: 100%; height: 100%; padding: 34px; object-fit: contain; transition: opacity .34s ease, transform .8s var(--ease), filter .6s ease; }
+    .work-video { width: 100%; height: 100%; object-fit: cover; background: #050708; transition: opacity .34s ease, transform .8s var(--ease), filter .6s ease; }
+    .work-media.is-changing .work-image { opacity: 0; transform: scale(.985); }
+    .work-media.is-changing .work-video { opacity: 0; transform: scale(.985); }
+    .work-media[data-mode="studio"] .work-image { padding: 0; object-fit: cover; filter: brightness(.78) saturate(1.12); }
+    .work-media[data-mode="video"] .work-video { filter: brightness(.86) saturate(1.06) contrast(1.08); }
+    .work-glow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .34s ease;
+      background:
+        radial-gradient(circle at 34% 36%, rgba(110, 167, 184, .22), transparent 16%),
+        linear-gradient(102deg, transparent 18%, rgba(110, 167, 184, .16) 36%, rgba(210, 170, 116, .16) 54%, transparent 72%),
+        radial-gradient(circle at 64% 58%, rgba(207, 119, 93, .18), transparent 18%);
+      mix-blend-mode: screen;
+    }
+    .work-media.is-live .work-glow { opacity: 1; }
+    .work-count { position: absolute; left: 18px; top: 18px; z-index: 3; color: var(--ivory); font: 10px/1 var(--mono); letter-spacing: .13em; }
+    .work-nav { position: absolute; left: 18px; right: 18px; bottom: 18px; z-index: 4; display: grid; grid-template-columns: auto auto 1fr auto; align-items: end; gap: 10px; }
+    .work-action {
+      min-width: 84px;
+      height: 44px;
+      border: 1px solid var(--line-strong);
+      background: rgba(7,9,10,.82);
+      color: var(--ivory);
+      font: 10px/1 var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      cursor: pointer;
+      transition: border-color .25s ease, color .25s ease, transform .25s var(--ease);
+    }
+    .work-action:hover { color: var(--amber); border-color: var(--amber); transform: translateY(-2px); }
+    .arrow { width: 44px; height: 44px; border: 1px solid var(--line-strong); background: rgba(7,9,10,.72); cursor: pointer; transition: border-color .25s ease, color .25s ease, transform .25s var(--ease); }
+    .arrow:hover { color: var(--amber); border-color: var(--amber); transform: translateX(-2px); }
+    .arrow.next:hover { transform: translateX(2px); }
+    .work-thumbs { display: flex; justify-content: center; gap: 8px; }
+    .work-thumb { width: 72px; height: 46px; padding: 0; overflow: hidden; border: 1px solid var(--line); background: #090c0d; cursor: pointer; opacity: .48; transition: opacity .25s ease, border-color .25s ease, transform .25s var(--ease); }
+    .work-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .work-thumb.active { opacity: 1; border-color: var(--amber); transform: translateY(-4px); }
+    .work-panel { padding: clamp(28px, 3vw, 48px); display: flex; flex-direction: column; justify-content: space-between; border-left: 1px solid var(--line); }
+    .work-status { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .status-chip { padding: 7px 9px; border: 1px solid var(--line); color: var(--muted); font: 9px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+    .status-chip.verified { color: var(--green); border-color: rgba(117,152,119,.42); }
+    .work-panel h3 { margin: 22px 0 16px; font: 400 clamp(44px, 4vw, 69px)/.88 var(--serif); letter-spacing: -.04em; }
+    .work-description { max-width: 39ch; margin: 0; color: #b6b5af; font-size: 15px; line-height: 1.62; }
+    .work-meta { margin: 28px 0 0; border-top: 1px solid var(--line); }
+    .meta-row { display: grid; grid-template-columns: 95px 1fr; gap: 18px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .meta-row dt { color: var(--muted); font: 9px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+    .meta-row dd { margin: 0; font-size: 13px; line-height: 1.4; }
+    .work-source { width: fit-content; margin-top: 22px; color: var(--amber); text-decoration: none; font: 10px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+    .work-source:hover { text-decoration: underline; text-underline-offset: 6px; }
+    [hidden] { display: none !important; }
+
+    .immersion::before { background: radial-gradient(circle at 35% 43%, rgba(84,179,180,.11), transparent 30%), #070a0b; }
+    .immersion-grid {
+      width: min(1400px, 100%);
+      min-height: calc(100dvh - 150px);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(620px, 1.3fr) minmax(370px, .7fr);
+      gap: clamp(32px, 4vw, 72px);
+      align-items: center;
+    }
+    .cycle-column { min-width: 0; }
+    .cycle-heading { display: flex; justify-content: space-between; gap: 24px; align-items: end; margin-bottom: 17px; }
+    .cycle-heading h2 { max-width: 720px; margin: 10px 0 0; font-size: clamp(48px, 5vw, 82px); line-height: .86; }
+    .cycle-heading p { max-width: 280px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .cycle-stage {
+      --px: 50%;
+      --py: 50%;
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      border: 1px solid var(--line);
+      background: #030506;
+      box-shadow: 0 40px 120px rgba(0,0,0,.62);
+    }
+    .cycle-stage video { width: 100%; height: 100%; object-fit: cover; }
+    .cycle-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at var(--px) var(--py), rgba(216,164,93,.1), transparent 26%); mix-blend-mode: screen; }
+    .video-controls { display: grid; grid-template-columns: auto 1fr auto auto; gap: 12px; align-items: center; padding: 13px 0 0; }
+    .control-button { min-width: 82px; height: 36px; padding: 0 12px; border: 1px solid var(--line); background: transparent; cursor: pointer; color: var(--muted); font: 9px/1 var(--mono); letter-spacing: .09em; text-transform: uppercase; }
+    .control-button:hover { color: var(--ivory); border-color: var(--amber); }
+    .video-range { width: 100%; accent-color: var(--amber); cursor: pointer; }
+    .timecode { min-width: 86px; color: var(--muted); font: 9px/1 var(--mono); font-variant-numeric: tabular-nums; }
+    .cue-strip { margin-top: 17px; display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line); }
+    .cue-button { min-width: 0; padding: 13px 11px 2px 0; border: 0; border-right: 1px solid var(--line); color: var(--muted); background: transparent; text-align: left; cursor: pointer; }
+    .cue-button:last-child { border-right: 0; padding-left: 11px; }
+    .cue-button time { display: block; color: var(--amber); font: 9px/1 var(--mono); }
+    .cue-button strong { display: block; margin-top: 7px; overflow: hidden; font-size: 11px; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
+    .cue-button.active { color: var(--ivory); }
+    .cue-button.active strong::after { content: ""; display: block; width: 28px; height: 1px; margin-top: 8px; background: var(--amber); }
+
+    .spectrum-stage {
+      --light-hue: 225;
+      --light-hue-next: 190;
+      --light-strength: .72;
+      --image-brightness: .82;
+      --image-saturation: 1.05;
+      --image-contrast: 1.12;
+      --beam-x: 24%;
+      position: relative;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      background: #020405;
+      box-shadow: 0 42px 130px rgba(0,0,0,.68), 0 0 85px hsl(var(--light-hue) 58% 30% / .1);
+      transition: box-shadow .7s ease;
+    }
+    .spectrum-image {
+      position: absolute;
+      inset: -2.2%;
+      width: 104.4%;
+      height: 104.4%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+    .spectrum-base {
+      filter: brightness(var(--image-brightness)) saturate(var(--image-saturation)) contrast(var(--image-contrast));
+      transform: scale(1.004);
+      transition: filter .45s linear;
+    }
+    .spectrum-detail {
+      opacity: calc(.08 + var(--light-strength) * .18);
+      filter: grayscale(1) contrast(2.15) brightness(1.18);
+      mix-blend-mode: screen;
+    }
+    .spectrum-shadow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: .34;
+      background: linear-gradient(180deg, rgba(0,0,0,.18), transparent 42%, rgba(0,0,0,.48));
+      mix-blend-mode: multiply;
+    }
+    .spectrum-color {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: calc(.24 + var(--light-strength) * .34);
+      background: hsl(var(--light-hue) 76% 51%);
+      mix-blend-mode: color;
+      transition: background-color .35s linear;
+    }
+    .spectrum-beam {
+      position: absolute;
+      inset: -18%;
+      pointer-events: none;
+      opacity: calc(.18 + var(--light-strength) * .44);
+      background:
+        radial-gradient(ellipse at var(--beam-x) 48%, hsl(var(--light-hue) 90% 72% / .7) 0, hsl(var(--light-hue-next) 86% 58% / .24) 22%, transparent 55%),
+        linear-gradient(108deg, transparent 28%, hsl(var(--light-hue) 90% 70% / .2) 46%, transparent 63%);
+      mix-blend-mode: screen;
+      filter: blur(8px);
+      transition: background .35s linear;
+    }
+    .spectrum-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 48%, transparent 44%, rgba(0,0,0,.5) 100%);
+      box-shadow: inset 0 0 0 1px rgba(240,234,223,.06);
+    }
+    .spectrum-readout {
+      position: absolute;
+      inset: 15px 17px auto;
+      z-index: 4;
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      color: rgba(240,234,223,.74);
+      font: 9px/1 var(--mono);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .spectrum-readout output { color: hsl(var(--light-hue) 64% 72%); }
+    .spectrum-controls { display: grid; grid-template-columns: auto minmax(180px, 1fr) 110px auto; gap: 12px; align-items: center; padding-top: 13px; }
+    .spectrum-slider { display: grid; gap: 6px; min-width: 0; }
+    .spectrum-slider-head { display: flex; justify-content: space-between; gap: 14px; color: var(--muted); font: 8px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+    .spectrum-range { width: 100%; height: 14px; margin: 0; cursor: pointer; accent-color: var(--amber); }
+    .spectrum-range.position { accent-color: hsl(var(--light-hue) 78% 60%); }
+    .spectrum-speed { min-width: 0; }
+    .spectrum-speed output { color: var(--ivory); font-variant-numeric: tabular-nums; }
+    .spectrum-presets {
+      position: relative;
+      margin-top: 17px;
+      padding-top: 5px;
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      border-top: 1px solid var(--line);
+    }
+    .spectrum-presets::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -2px;
+      height: 2px;
+      opacity: .72;
+      background: linear-gradient(90deg, #7047c8, #245dd8, #18a6bd, #3e9b68, #c7bd48, #d8933d, #c84f34, #a7439d);
+    }
+    .spectrum-preset { min-width: 0; padding: 12px 7px 3px 0; border: 0; border-right: 1px solid var(--line); color: var(--muted); background: transparent; text-align: left; cursor: pointer; }
+    .spectrum-preset:last-child { border-right: 0; padding-left: 7px; }
+    .spectrum-preset span { display: block; font: 8px/1 var(--mono); font-variant-numeric: tabular-nums; }
+    .spectrum-preset strong { display: block; margin-top: 7px; overflow: hidden; font-size: 9px; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
+    .spectrum-preset.active { color: var(--ivory); }
+    .spectrum-preset.active strong::after { content: ""; display: block; width: 24px; height: 1px; margin-top: 7px; background: currentColor; }
+
+    .room-gallery { display: grid; gap: 10px; margin-top: 20px; }
+    .room-shot { position: relative; margin: 0; overflow: hidden; border: 1px solid var(--line); background: #050708; }
+    .room-shot:first-child { aspect-ratio: 1.5 / 1; }
+    .room-shot:last-child { aspect-ratio: 2.05 / 1; }
+    .room-shot img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.78) saturate(.9); transition: filter .5s ease, transform .8s var(--ease); }
+    .room-shot:hover img { filter: brightness(.96) saturate(1); transform: scale(1.02); }
+    .room-shot figcaption { position: absolute; left: 10px; bottom: 9px; padding: 6px 8px; color: var(--ivory); background: rgba(7,9,10,.68); font: 7px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; backdrop-filter: blur(8px); }
+
+    .info-panel { min-height: 610px; padding: 26px 0 0; border-top: 1px solid var(--line-strong); }
+    .tab-list { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); }
+    .tab-button { position: relative; padding: 0 0 14px; border: 0; color: var(--muted); background: transparent; cursor: pointer; font: 9px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+    .tab-button::after { content: ""; position: absolute; left: 0; right: 100%; bottom: -1px; height: 1px; background: var(--amber); transition: right .3s var(--ease); }
+    .tab-button.active { color: var(--ivory); }
+    .tab-button.active::after { right: 0; }
+    .tab-panel { padding-top: 29px; animation: panelIn .5s var(--ease); }
+    .tab-panel h3 { margin: 12px 0 19px; font: 400 clamp(42px, 3.5vw, 62px)/.9 var(--serif); letter-spacing: -.04em; }
+    .tab-panel > p { margin: 0 0 18px; color: #b7b5ae; font-size: 14px; line-height: 1.65; text-wrap: pretty; }
+    .method-list { margin-top: 25px; border-top: 1px solid var(--line); }
+    .method-item { display: grid; grid-template-columns: 35px 1fr; gap: 13px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .method-item span { color: var(--amber); font: 9px/1.4 var(--mono); }
+    .method-item strong { font-size: 13px; font-weight: 500; line-height: 1.4; }
+    .artist-facts { display: grid; grid-template-columns: 1fr 1fr; margin-top: 24px; border-top: 1px solid var(--line); }
+    .artist-fact { padding: 13px 13px 13px 0; border-bottom: 1px solid var(--line); }
+    .artist-fact span { display: block; color: var(--muted); font: 8px/1 var(--mono); letter-spacing: .09em; text-transform: uppercase; }
+    .artist-fact strong { display: block; margin-top: 7px; font-size: 12px; line-height: 1.4; }
+    .source-list { margin-top: 20px; border-top: 1px solid var(--line); }
+    .source-row { display: grid; grid-template-columns: 28px 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+    .source-row span { color: var(--amber); font: 8px/1 var(--mono); }
+    .source-row strong { font: 400 18px/1.1 var(--serif); }
+    .source-row em { color: var(--muted); font: normal 8px/1 var(--mono); letter-spacing: .05em; }
+    .source-row:hover strong { color: var(--cyan); }
+    .proof-note { margin-top: 18px; padding: 13px 15px; border-left: 2px solid var(--amber); color: var(--muted); background: rgba(216,164,93,.055); font-size: 11px; line-height: 1.55; }
+    .credit { position: absolute; right: max(30px, calc((100vw - 1460px) / 2)); bottom: 18px; color: rgba(240,234,223,.36); font: 8px/1 var(--mono); letter-spacing: .09em; text-transform: uppercase; }
+
+    .progress { position: fixed; left: 0; bottom: 0; z-index: 70; width: 0; height: 2px; background: linear-gradient(90deg, var(--cyan), var(--amber), var(--coral), var(--green)); }
+    @keyframes panelIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 1180px) {
+      html { scroll-snap-type: none; }
+      .topbar { grid-template-columns: auto 1fr; padding-inline: 22px; }
+      .top-note { display: none; }
+      .nav { justify-self: end; }
+      .room { min-height: auto; padding: 104px 22px 64px; }
+      .hero-grid, .immersion-grid { min-height: 0; grid-template-columns: 1fr; }
+      .hero-copy { padding-bottom: 0; }
+      .hero h1 { font-size: clamp(78px, 13vw, 126px); }
+      .cinema-shell { width: min(900px, 100%); margin: 0 auto; }
+      .section-side { max-width: none; }
+      .collection-grid { height: auto; min-height: 0; grid-template-columns: 1fr; }
+      .work-media { min-height: 620px; }
+      .work-panel { min-height: 470px; border-left: 0; border-top: 1px solid var(--line); }
+      .immersion-grid { gap: 48px; }
+      .info-panel { min-height: 500px; }
+      .room-index { display: none; }
+      .credit { position: static; margin-top: 44px; text-align: right; }
+      .reveal { opacity: 1; transform: none; }
+    }
+
+    @media (max-width: 720px) {
+      .topbar { height: 66px; padding-inline: 15px; }
+      .monogram { font-size: 20px; }
+      .nav { gap: 15px; }
+      .nav a { padding-block: 26px 24px; font-size: 8px; }
+      .nav a::after { bottom: 17px; }
+      .room { padding: 92px 15px 54px; }
+      .hero h1 { font-size: clamp(64px, 21vw, 94px); }
+      .hero h1 span { margin-left: .38em; }
+      .hero .lead { font-size: 15px; }
+      .cinema-shell { padding: 11px 0 30px 10px; }
+      .cinema-labels { inset: 10px 10px auto; font-size: 7px; }
+      .hero-toggle { right: 8px; bottom: 8px; min-height: 34px; font-size: 8px; }
+      .light-scale { left: 5px; right: 5px; bottom: 7px; gap: 4px; font-size: 6px; }
+      .section-head { display: block; }
+      .section-head h2, .cycle-heading h2 { font-size: 52px; }
+      .section-head p { margin-top: 17px; }
+      .section-tools { margin-top: 14px; }
+      .collection-grid { border-inline: 0; }
+      .work-media { min-height: 430px; }
+      .work-image { padding: 20px; }
+      .work-nav { grid-template-columns: auto 1fr auto; }
+      .work-action { grid-column: 1 / -1; width: fit-content; }
+      .work-thumb { width: 58px; height: 38px; }
+      .work-panel { padding: 28px 20px; }
+      .work-panel h3 { font-size: 48px; }
+      .cycle-heading { display: block; }
+      .cycle-heading p { margin-top: 15px; }
+      .video-controls { grid-template-columns: auto 1fr auto; }
+      .video-controls .fullscreen { display: none; }
+      .spectrum-controls { grid-template-columns: auto 1fr; }
+      .spectrum-controls .fullscreen { display: none; }
+      .spectrum-speed { grid-column: 1 / -1; }
+      .spectrum-presets { overflow-x: auto; grid-template-columns: repeat(9, minmax(72px, 1fr)); }
+      .spectrum-readout { inset: 10px 10px auto; font-size: 7px; }
+      .timecode { min-width: 74px; font-size: 8px; }
+      .cue-button { padding-right: 5px; }
+      .cue-button strong { font-size: 8px; }
+      .info-panel { min-height: 0; }
+      .tab-list { gap: 12px; }
+      .tab-button { font-size: 8px; }
+      .artist-facts { grid-template-columns: 1fr; }
+      .source-row { grid-template-columns: 24px 1fr; }
+      .source-row em { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#home">К содержанию</a>
+  <header class="topbar">
+    <a class="monogram" href="#home" aria-label="Тим Градов — на первый экран">ТГ</a>
+    <nav class="nav" aria-label="Главная навигация">
+      <a class="active" href="#home">Вход</a>
+      <a href="#collection">Коллекция</a>
+      <a href="#immersion">Световой цикл</a>
+    </nav>
+    <div class="top-note">TIM GRADOV / LIGHT AS MEDIUM</div>
+  </header>
+
+  <main>
+    <section class="room hero is-active" id="home" aria-labelledby="heroTitle">
+      <div class="room-index">01 / ВХОД</div>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow reveal">Живопись · свет · состояние</div>
+          <h1 class="display reveal delay-1" id="heroTitle">Тим <span>Градов</span></h1>
+          <p class="lead reveal delay-2">Картина раскрывается не одним взглядом. Направленный цвет меняет глубину поверхности, собирает новый эмоциональный центр и превращает просмотр в тихую сцену.</p>
+          <div class="hero-actions reveal delay-3">
+            <a class="btn primary" href="#collection">Смотреть работы</a>
+            <a class="btn" href="#immersion">Открыть полный цикл</a>
+            <a class="btn" href="index.html">Медиабиблиотека</a>
+            <a class="btn" href="video-flythrough.html">Видео-пролёт</a>
+          </div>
+          <div class="hero-note reveal delay-3">На экране — 30-секундная световая режиссура новой синей композиции из архива проекта. Оригинальная живопись не заменена генерацией.</div>
+        </div>
+
+        <div class="cinema-shell reveal delay-2">
+          <div class="cinema" data-ambient>
+            <video id="heroVideo" autoplay muted loop playsinline preload="auto" poster="assets/tim-gradov-light-cycle-poster.jpg">
+              <source src="assets/tim-gradov-light-cycle-30s-web.mp4" type="video/mp4" />
+            </video>
+            <div class="cinema-labels"><span>Световой этюд / 30 секунд</span><span class="cinema-state" id="heroState">Тёмный вход</span></div>
+            <button class="btn hero-toggle" id="heroToggle" type="button" aria-pressed="false">Пауза света</button>
+          </div>
+          <div class="light-scale" aria-hidden="true"><span>темнота</span><span>циан</span><span>янтарь</span><span>красный</span><span>тишина</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="room collection" id="collection" aria-labelledby="collectionTitle">
+      <div class="room-index">02 / КОЛЛЕКЦИЯ</div>
+      <header class="section-head reveal">
+        <div><div class="eyebrow">Только реальные материалы</div><h2 class="display" id="collectionTitle">Работы и состояния</h2></div>
+        <div class="section-side">
+          <p>В витрине нет художественных заглушек. Публично подтверждённые сведения показаны точно; архивные изображения остаются без выдуманного паспорта.</p>
+          <div class="section-tools">
+            <a class="btn" href="index.html">Открыть медиабиблиотеку</a>
+            <a class="btn" href="video-flythrough.html">Запустить видео-пролёт</a>
+          </div>
+        </div>
+      </header>
+
+      <div class="collection-grid reveal delay-1">
+        <div class="work-media" id="workMedia" data-mode="painting">
+          <span class="work-count" id="workCount">01 / 03</span>
+          <img class="work-image" id="workImage" src="assets/tim-butterflies-reference.png" alt="Картина Тима Градова «Бабочки»" />
+          <video class="work-video" id="workVideo" playsinline loop muted hidden poster="assets/tim-gradov-light-cycle-poster.jpg"></video>
+          <span class="work-glow" aria-hidden="true"></span>
+          <div class="work-nav">
+            <button class="work-action" id="workAction" type="button" aria-pressed="false">Свет</button>
+            <button class="arrow prev" id="workPrev" type="button" aria-label="Предыдущая работа">←</button>
+            <div class="work-thumbs" id="workThumbs" role="tablist" aria-label="Выбор работы"></div>
+            <button class="arrow next" id="workNext" type="button" aria-label="Следующая работа">→</button>
+          </div>
+        </div>
+
+        <article class="work-panel" aria-live="polite">
+          <div>
+            <div class="work-status"><span class="status-chip verified" id="workStatus">Подтверждено источником</span><span class="status-chip" id="workKind">Живопись</span></div>
+            <h3 id="workTitle">Бабочки</h3>
+            <p class="work-description" id="workDescription">Две яркие фигуры удерживают композицию на бирюзовом поле. Направленный свет усиливает контур, температуру фона и напряжение между цветами.</p>
+            <dl class="work-meta">
+              <div class="meta-row"><dt>Год</dt><dd id="workYear">2010</dd></div>
+              <div class="meta-row"><dt>Материал</dt><dd id="workMedium">Акрил, темпера / дерево</dd></div>
+              <div class="meta-row"><dt>Размер</dt><dd id="workSize">60 × 80 см</dd></div>
+            </dl>
+          </div>
+          <a class="work-source" id="workSource" href="https://www.artmajeur.com/-51/en/artworks/10155859/babocki" target="_blank" rel="noreferrer">Открыть подтверждение ↗</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="room immersion" id="immersion" aria-labelledby="cycleTitle">
+      <div class="room-index">03 / ПОГРУЖЕНИЕ</div>
+      <div class="immersion-grid">
+        <div class="cycle-column reveal">
+          <header class="cycle-heading">
+            <div><div class="eyebrow">Живая спектральная лаборатория</div><h2 class="display" id="cycleTitle">Весь спектр. Одна волна.</h2></div>
+            <p>Запустите медленный цикл, меняйте скорость или вручную проведите свет от холодного фиолетового до тёплого красного.</p>
+          </header>
+          <div class="spectrum-stage" id="spectrumStage" data-ambient>
+            <img class="spectrum-image spectrum-base" src="assets/tim-spectrum-wave-01.png" alt="Синяя волна — первая работа для спектрального светового теста" />
+            <img class="spectrum-image spectrum-detail" src="assets/tim-spectrum-wave-01.png" alt="" aria-hidden="true" />
+            <span class="spectrum-shadow" aria-hidden="true"></span>
+            <span class="spectrum-color" aria-hidden="true"></span>
+            <span class="spectrum-beam" aria-hidden="true"></span>
+            <span class="spectrum-vignette" aria-hidden="true"></span>
+            <div class="spectrum-readout"><span>Работа 01 / живой свет</span><output id="spectrumName">Синий холод</output></div>
+          </div>
+          <div class="spectrum-controls" aria-label="Управление спектральным светом">
+            <button class="control-button" id="spectrumToggle" type="button" aria-pressed="false">Пауза</button>
+            <label class="spectrum-slider">
+              <span class="spectrum-slider-head"><span>Положение спектра</span><output id="spectrumPercent">0%</output></span>
+              <input class="spectrum-range position" id="spectrumRange" type="range" min="0" max="100" step="0.1" value="12" />
+            </label>
+            <label class="spectrum-slider spectrum-speed">
+              <span class="spectrum-slider-head"><span>Скорость</span><output id="speedReadout">1.00×</output></span>
+              <input class="spectrum-range" id="speedRange" type="range" min="0.25" max="3" step="0.05" value="1" />
+            </label>
+            <button class="control-button fullscreen" id="spectrumFullscreen" type="button">На весь экран</button>
+          </div>
+          <div class="spectrum-presets" aria-label="Точки спектра">
+            <button class="spectrum-preset" type="button" data-spectrum="0"><span>275°</span><strong>Фиолетовый</strong></button>
+            <button class="spectrum-preset active" type="button" data-spectrum="12"><span>225°</span><strong>Синий</strong></button>
+            <button class="spectrum-preset" type="button" data-spectrum="25"><span>185°</span><strong>Циан</strong></button>
+            <button class="spectrum-preset" type="button" data-spectrum="38"><span>130°</span><strong>Зелёный</strong></button>
+            <button class="spectrum-preset" type="button" data-spectrum="50"><span>70°</span><strong>Лайм</strong></button>
+            <button class="spectrum-preset" type="button" data-spectrum="63"><span>48°</span><strong>Жёлтый</strong></button>
+            <button class="spectrum-preset" type="button" data-spectrum="76"><span>28°</span><strong>Янтарь</strong></button>
+            <button class="spectrum-preset" type="button" data-spectrum="88"><span>5°</span><strong>Красный</strong></button>
+            <button class="spectrum-preset" type="button" data-spectrum="96"><span>320°</span><strong>Маджента</strong></button>
+          </div>
+        </div>
+
+        <aside class="info-panel reveal delay-2">
+          <div class="tab-list" role="tablist" aria-label="Информация о проекте">
+            <button class="tab-button active" type="button" role="tab" aria-selected="true" data-panel="methodPanel">Метод</button>
+            <button class="tab-button" type="button" role="tab" aria-selected="false" data-panel="artistPanel">Художник</button>
+            <button class="tab-button" type="button" role="tab" aria-selected="false" data-panel="roomPanel">Комната</button>
+            <button class="tab-button" type="button" role="tab" aria-selected="false" data-panel="proofPanel">Подтверждения</button>
+          </div>
+
+          <section class="tab-panel" id="methodPanel" role="tabpanel">
+            <div class="eyebrow">Свет — не фильтр</div>
+            <h3>Один объект. Вся длина спектра.</h3>
+            <p>Цветной свет проходит от фиолетового и синего через циан, зелёный, жёлтый и янтарный к красному. Отдельные слои смешиваются по-разному, поэтому белая пена, голубая глубина и тёмный низ не меняются одинаково.</p>
+            <div class="method-list">
+              <div class="method-item"><span>01</span><strong>Полный цикл занимает 120 секунд на скорости 1×</strong></div>
+              <div class="method-item"><span>02</span><strong>Ручная шкала позволяет остановиться в любой точке цвета</strong></div>
+              <div class="method-item"><span>03</span><strong>Слои screen, color и soft-light проявляют поверхность по-разному</strong></div>
+            </div>
+          </section>
+
+          <section class="tab-panel" id="artistPanel" role="tabpanel" hidden>
+            <div class="eyebrow">Тим Градов</div>
+            <h3>Традиция и эксперимент</h3>
+            <p>Родился в Москве. Учился в Палехском профессиональном училище и на Высших курсах художников-декораторов при «Мосфильме». Соединяет темперную и акриловую живопись со светозвуковыми инсталляциями.</p>
+            <div class="artist-facts">
+              <div class="artist-fact"><span>Год рождения</span><strong>1949</strong></div>
+              <div class="artist-fact"><span>Город</span><strong>Москва</strong></div>
+              <div class="artist-fact"><span>Практика</span><strong>Живопись · свет · звук</strong></div>
+              <div class="artist-fact"><span>Основа</span><strong>Темпера · акрил · дерево</strong></div>
+            </div>
+          </section>
+
+          <section class="tab-panel" id="roomPanel" role="tabpanel" hidden>
+            <div class="eyebrow">Интерьерная арт-комната</div>
+            <h3>Работа живёт вместе с пространством.</h3>
+            <p>Два интерьерных кадра вынесены отдельно от каталога: здесь они показывают масштаб, дистанцию просмотра и роль локального света.</p>
+            <div class="room-gallery">
+              <figure class="room-shot"><img src="assets/tim-room-wide.png" alt="Тёмная интерьерная комната с картиной и локальным освещением" /><figcaption>Общий план комнаты</figcaption></figure>
+              <figure class="room-shot"><img src="assets/tim-room-detail.png" alt="Интерьерная деталь с картиной, камнями и предметами" /><figcaption>Камерная деталь</figcaption></figure>
+            </div>
+          </section>
+
+          <section class="tab-panel" id="proofPanel" role="tabpanel" hidden>
+            <div class="eyebrow">Публичные следы</div>
+            <h3>Проверить и смотреть дальше</h3>
+            <div class="source-list">
+              <a class="source-row" href="https://www.artmajeur.com/-51/en/artworks/10155859/babocki" target="_blank" rel="noreferrer"><span>01</span><strong>«Бабочки», 2010</strong><em>ArtMajeur ↗</em></a>
+              <a class="source-row" href="https://www.artmajeur.com/-51" target="_blank" rel="noreferrer"><span>02</span><strong>Профиль художника</strong><em>ArtMajeur ↗</em></a>
+              <a class="source-row" href="https://mosrtsrk.ru/metropolis-chlen-rtsrk/" target="_blank" rel="noreferrer"><span>03</span><strong>Лига «Метрополис»</strong><em>Профиль ↗</em></a>
+              <a class="source-row" href="https://medyn-zarya.ru/theme/tim-gradov-medyncam-s-lyubovyu/" target="_blank" rel="noreferrer"><span>04</span><strong>Выставочный материал</strong><em>Публикация ↗</em></a>
+            </div>
+            <p class="proof-note">Авторство и паспорт «Бабочек» сверены по публичному профилю. Синяя композиция и кадр мастерской предоставлены в архив проекта; до получения паспорта сайт не приписывает им точный год, размер или технику.</p>
+          </section>
+        </aside>
+      </div>
+      <div class="credit">Материалы проекта · световой цикл 2026</div>
+    </section>
+  </main>
+
+  <div class="progress" id="progress" aria-hidden="true"></div>
+
+  <script src="gallery-library.js"></script>
+  <script>
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const heroVideo = document.getElementById('heroVideo');
+    const heroToggle = document.getElementById('heroToggle');
+    const heroState = document.getElementById('heroState');
+    const spectrumStage = document.getElementById('spectrumStage');
+    const spectrumToggle = document.getElementById('spectrumToggle');
+    const spectrumRange = document.getElementById('spectrumRange');
+    const spectrumName = document.getElementById('spectrumName');
+    const spectrumPercent = document.getElementById('spectrumPercent');
+    const speedRange = document.getElementById('speedRange');
+    const speedReadout = document.getElementById('speedReadout');
+    const spectrumPresets = [...document.querySelectorAll('[data-spectrum]')];
+
+    const phases = [
+      {from: 0, label: 'Тёмный вход'},
+      {from: 6, label: 'Холодный контур'},
+      {from: 12, label: 'Янтарное тело'},
+      {from: 18, label: 'Красный акцент'},
+      {from: 24, label: 'Зелёная пауза'}
+    ];
+
+    function phaseAt(time) {
+      return [...phases].reverse().find(phase => time >= phase.from) || phases[0];
+    }
+
+    function safePlay(video) {
+      const promise = video.play();
+      if (promise) promise.catch(() => {});
+    }
+
+    if (reducedMotion) heroVideo.pause();
+    heroVideo.addEventListener('timeupdate', () => { heroState.textContent = phaseAt(heroVideo.currentTime).label; });
+    heroToggle.addEventListener('click', () => {
+      if (heroVideo.paused) {
+        safePlay(heroVideo);
+        heroToggle.textContent = 'Пауза света';
+        heroToggle.setAttribute('aria-pressed', 'false');
+      } else {
+        heroVideo.pause();
+        heroToggle.textContent = 'Продолжить';
+        heroToggle.setAttribute('aria-pressed', 'true');
+      }
+    });
+
+    const fallbackWorks = [
+      {
+        src: 'assets/tim-butterflies-reference.png',
+        alt: 'Картина Тима Градова «Бабочки»',
+        title: 'Бабочки',
+        status: 'Подтверждено источником',
+        verified: true,
+        kind: 'Живопись',
+        year: '2010',
+        medium: 'Акрил, темпера / дерево',
+        size: '60 × 80 см',
+        mode: 'painting',
+        description: 'Две яркие фигуры удерживают композицию на бирюзовом поле. Направленный свет усиливает контур, температуру фона и напряжение между цветами.',
+        source: 'https://www.artmajeur.com/-51/en/artworks/10155859/babocki'
+      },
+      {
+        src: 'assets/tim-gradov-blue-painting-source.png',
+        alt: 'Синяя живописная композиция из архива проекта Тима Градова',
+        title: 'Синяя композиция',
+        status: 'Архив проекта',
+        verified: false,
+        kind: 'Рабочее название',
+        year: 'Уточняется',
+        medium: 'Паспорт работы ожидается',
+        size: 'Не указан',
+        mode: 'painting',
+        description: 'Вертикальная работа строится на столкновении холодной водной массы и тонкой красной линии. Именно она стала основой 30-секундного светового цикла.',
+        source: ''
+      },
+      {
+        src: 'assets/tim-studio-reference.jpg',
+        alt: 'Документальный кадр световой постановки картины в мастерской',
+        title: 'Световая постановка',
+        status: 'Архив проекта',
+        verified: false,
+        kind: 'Документальный кадр',
+        year: 'Дата уточняется',
+        medium: 'Картина и управляемый свет',
+        size: 'Камерный показ',
+        mode: 'studio',
+        description: 'Кадр показывает метод напрямую: источники света стоят по сторонам полотна, а смена спектра становится частью времени просмотра.',
+        source: ''
+      }
+    ];
+
+    const galleryData = window.TIMGalleryLibrary;
+    const works = galleryData?.getProgram?.() || fallbackWorks;
+    let workIndex = 0;
+    const workMedia = document.getElementById('workMedia');
+    const workImage = document.getElementById('workImage');
+    const workVideo = document.getElementById('workVideo');
+    const workAction = document.getElementById('workAction');
+    const workStatus = document.getElementById('workStatus');
+    const workSource = document.getElementById('workSource');
+    const workThumbsRoot = document.getElementById('workThumbs');
+    let imageLightTimer = null;
+
+    function buildWorkThumbs() {
+      workThumbsRoot.innerHTML = '';
+      works.forEach((work, index) => {
+        const thumb = document.createElement('button');
+        thumb.className = `work-thumb${index === 0 ? ' active' : ''}`;
+        thumb.type = 'button';
+        thumb.setAttribute('role', 'tab');
+        thumb.setAttribute('aria-selected', String(index === 0));
+        thumb.dataset.workIndex = String(index);
+        thumb.innerHTML = `<img src="${work.thumb || work.poster || work.src}" alt="">`;
+        thumb.addEventListener('click', () => setWork(index));
+        workThumbsRoot.appendChild(thumb);
+      });
+      return [...workThumbsRoot.querySelectorAll('[data-work-index]')];
+    }
+
+    function stopWorkMediaPlayback(resetAction = true) {
+      clearTimeout(imageLightTimer);
+      workMedia.classList.remove('is-live');
+      workVideo.pause();
+      workVideo.currentTime = 0;
+      if (resetAction) {
+        const current = works[workIndex];
+        workAction.textContent = current?.type === 'video' ? 'Play' : 'Свет';
+        workAction.setAttribute('aria-pressed', 'false');
+      }
+    }
+
+    const workThumbs = buildWorkThumbs();
+
+    function setWork(nextIndex) {
+      workIndex = (nextIndex + works.length) % works.length;
+      const work = works[workIndex];
+      stopWorkMediaPlayback(false);
+      workMedia.classList.add('is-changing');
+      setTimeout(() => {
+        const isVideo = work.type === 'video';
+        workMedia.dataset.mode = work.mode;
+        workMedia.dataset.kind = work.type || 'image';
+        workImage.hidden = isVideo;
+        workVideo.hidden = !isVideo;
+        if (isVideo) {
+          workVideo.src = work.src;
+          workVideo.poster = work.poster || work.thumb || '';
+        } else {
+          workImage.src = work.src;
+          workImage.alt = work.alt;
+        }
+        workMedia.dataset.mode = work.mode;
+        document.getElementById('workCount').textContent = `${String(workIndex + 1).padStart(2, '0')} / ${String(works.length).padStart(2, '0')}`;
+        workStatus.textContent = work.status;
+        workStatus.classList.toggle('verified', work.verified);
+        document.getElementById('workKind').textContent = work.kind;
+        document.getElementById('workTitle').textContent = work.title;
+        document.getElementById('workDescription').textContent = work.description;
+        document.getElementById('workYear').textContent = work.year;
+        document.getElementById('workMedium').textContent = work.medium;
+        document.getElementById('workSize').textContent = work.size;
+        workAction.textContent = isVideo ? 'Play' : 'Свет';
+        workAction.setAttribute('aria-pressed', 'false');
+        workSource.hidden = !work.source;
+        if (work.source) workSource.href = work.source;
+        workThumbs.forEach((thumb, index) => {
+          const active = index === workIndex;
+          thumb.classList.toggle('active', active);
+          thumb.setAttribute('aria-selected', String(active));
+        });
+        workMedia.classList.remove('is-changing');
+      }, 190);
+    }
+
+    document.getElementById('workPrev').addEventListener('click', () => setWork(workIndex - 1));
+    document.getElementById('workNext').addEventListener('click', () => setWork(workIndex + 1));
+    workAction.addEventListener('click', () => {
+      const work = works[workIndex];
+      if (work.type === 'video') {
+        if (workVideo.paused) {
+          safePlay(workVideo);
+          workMedia.classList.add('is-live');
+          workAction.textContent = 'Pause';
+          workAction.setAttribute('aria-pressed', 'true');
+        } else {
+          stopWorkMediaPlayback();
+        }
+        return;
+      }
+
+      clearTimeout(imageLightTimer);
+      workMedia.classList.add('is-live');
+      workAction.textContent = 'Stop';
+      workAction.setAttribute('aria-pressed', 'true');
+      imageLightTimer = setTimeout(() => stopWorkMediaPlayback(), 2200);
+    });
+    workVideo.addEventListener('pause', () => {
+      if (works[workIndex]?.type === 'video' && workVideo.currentTime === 0) return;
+      if (works[workIndex]?.type === 'video' && workVideo.paused) stopWorkMediaPlayback();
+    });
+    setWork(0);
+
+    const spectrumStops = [
+      {position: 0, hue: 275, label: 'Фиолетовый холод'},
+      {position: 12, hue: 225, label: 'Синий холод'},
+      {position: 25, hue: 185, label: 'Циановый свет'},
+      {position: 38, hue: 130, label: 'Зелёный свет'},
+      {position: 50, hue: 70, label: 'Лаймовый свет'},
+      {position: 63, hue: 48, label: 'Жёлтый свет'},
+      {position: 76, hue: 28, label: 'Янтарное тепло'},
+      {position: 88, hue: 5, label: 'Красный жар'},
+      {position: 96, hue: 320, label: 'Маджента'},
+      {position: 100, hue: 275, label: 'Фиолетовый холод'}
+    ];
+    const baseCycleSeconds = 120;
+    let spectrumPosition = 12;
+    let spectrumSpeed = 1;
+    let spectrumPlaying = !reducedMotion;
+    let spectrumInView = false;
+    let spectrumFrameTime = performance.now();
+
+    function interpolateHue(start, end, amount) {
+      const delta = ((end - start + 540) % 360) - 180;
+      return (start + delta * amount + 360) % 360;
+    }
+
+    function spectrumAt(position) {
+      const bounded = Math.max(0, Math.min(100, position));
+      const index = spectrumStops.findIndex(stop => stop.position >= bounded);
+      const nextIndex = index <= 0 ? 1 : index;
+      const previous = spectrumStops[nextIndex - 1];
+      const next = spectrumStops[nextIndex];
+      const span = next.position - previous.position || 1;
+      const amount = (bounded - previous.position) / span;
+      return {
+        hue: interpolateHue(previous.hue, next.hue, amount),
+        nextHue: next.hue,
+        label: amount < .5 ? previous.label : next.label
+      };
+    }
+
+    function renderSpectrum() {
+      const state = spectrumAt(spectrumPosition);
+      const radians = value => value * Math.PI / 180;
+      const warm = Math.max(0, Math.cos(radians(state.hue - 24)));
+      const cold = Math.max(0, Math.cos(radians(state.hue - 215)));
+      const strength = .74;
+      spectrumStage.style.setProperty('--light-hue', state.hue.toFixed(2));
+      spectrumStage.style.setProperty('--light-hue-next', state.nextHue.toFixed(2));
+      spectrumStage.style.setProperty('--light-strength', strength.toFixed(2));
+      spectrumStage.style.setProperty('--image-brightness', (.72 + strength * .16 + warm * .04).toFixed(3));
+      spectrumStage.style.setProperty('--image-saturation', (.96 + strength * .24 + warm * .07).toFixed(3));
+      spectrumStage.style.setProperty('--image-contrast', (1.08 + cold * .06 + warm * .05).toFixed(3));
+      spectrumStage.style.setProperty('--beam-x', `${16 + spectrumPosition * .68}%`);
+      spectrumRange.value = spectrumPosition.toFixed(2);
+      spectrumPercent.value = `${Math.round(spectrumPosition)}%`;
+      spectrumName.value = state.label;
+      spectrumPresets.forEach(button => {
+        const distance = Math.abs(Number(button.dataset.spectrum) - spectrumPosition);
+        button.classList.toggle('active', distance < 6 || (spectrumPosition > 98 && Number(button.dataset.spectrum) === 0));
+      });
+    }
+
+    function updateSpeed() {
+      spectrumSpeed = Number(speedRange.value);
+      speedReadout.value = `${spectrumSpeed.toFixed(2)}× · ${Math.round(baseCycleSeconds / spectrumSpeed)} сек`;
+    }
+
+    function setSpectrumPlaying(nextPlaying) {
+      spectrumPlaying = nextPlaying && !reducedMotion;
+      spectrumToggle.textContent = spectrumPlaying ? 'Пауза' : 'Play';
+      spectrumToggle.setAttribute('aria-pressed', String(!spectrumPlaying));
+    }
+
+    function animateSpectrum(now) {
+      const deltaSeconds = Math.min((now - spectrumFrameTime) / 1000, .1);
+      spectrumFrameTime = now;
+      if (spectrumPlaying && spectrumInView) {
+        spectrumPosition = (spectrumPosition + deltaSeconds * spectrumSpeed / baseCycleSeconds * 100) % 100;
+        renderSpectrum();
+      }
+      requestAnimationFrame(animateSpectrum);
+    }
+
+    spectrumToggle.addEventListener('click', () => setSpectrumPlaying(!spectrumPlaying));
+    spectrumRange.addEventListener('input', () => {
+      spectrumPosition = Number(spectrumRange.value);
+      setSpectrumPlaying(false);
+      renderSpectrum();
+    });
+    speedRange.addEventListener('input', updateSpeed);
+    spectrumPresets.forEach(button => button.addEventListener('click', () => {
+      spectrumPosition = Number(button.dataset.spectrum);
+      setSpectrumPlaying(false);
+      renderSpectrum();
+    }));
+    document.getElementById('spectrumFullscreen').addEventListener('click', () => {
+      if (spectrumStage.requestFullscreen) spectrumStage.requestFullscreen();
+    });
+    updateSpeed();
+    setSpectrumPlaying(spectrumPlaying);
+    renderSpectrum();
+    requestAnimationFrame(animateSpectrum);
+
+    const tabs = [...document.querySelectorAll('[data-panel]')];
+    tabs.forEach(tab => tab.addEventListener('click', () => {
+      tabs.forEach(item => {
+        const active = item === tab;
+        item.classList.toggle('active', active);
+        item.setAttribute('aria-selected', String(active));
+        document.getElementById(item.dataset.panel).hidden = !active;
+      });
+    }));
+
+    const rooms = [...document.querySelectorAll('.room')];
+    const navLinks = [...document.querySelectorAll('.nav a')];
+    let activeRoomId = 'home';
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        activeRoomId = entry.target.id;
+        entry.target.classList.add('is-active');
+        navLinks.forEach(link => link.classList.toggle('active', link.getAttribute('href') === `#${entry.target.id}`));
+        if (!reducedMotion) {
+          if (entry.target.id === 'home') safePlay(heroVideo); else heroVideo.pause();
+          spectrumInView = entry.target.id === 'immersion';
+        }
+      });
+    }, {rootMargin: '-24% 0px -58% 0px', threshold: 0});
+    rooms.forEach(room => observer.observe(room));
+
+    addEventListener('scroll', () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      document.getElementById('progress').style.width = `${max ? scrollY / max * 100 : 0}%`;
+    }, {passive: true});
+
+    document.querySelectorAll('[data-ambient]').forEach(surface => {
+      surface.addEventListener('pointermove', event => {
+        const rect = surface.getBoundingClientRect();
+        surface.style.setProperty('--px', `${(event.clientX - rect.left) / rect.width * 100}%`);
+        surface.style.setProperty('--py', `${(event.clientY - rect.top) / rect.height * 100}%`);
+      });
+    });
+
+    addEventListener('keydown', event => {
+      if (activeRoomId !== 'collection') return;
+      if (event.key === 'ArrowLeft') setWork(workIndex - 1);
+      if (event.key === 'ArrowRight') setWork(workIndex + 1);
+    });
+  </script>
+</body>
+</html>

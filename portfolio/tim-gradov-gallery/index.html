@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TIM | Gallery Library</title>
+  <style>
+    :root {
+      --bg: #090c0d;
+      --panel: #111618;
+      --panel-2: #171d20;
+      --line: rgba(240, 234, 223, 0.12);
+      --line-strong: rgba(240, 234, 223, 0.24);
+      --text: #f0eadf;
+      --muted: #a8ada8;
+      --amber: #d2aa74;
+      --cyan: #6ea7b8;
+      --coral: #cf775d;
+      --green: #809a74;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.32);
+      --serif: "Georgia", "Times New Roman", serif;
+      --sans: "Segoe UI", "Inter", sans-serif;
+      --mono: "Consolas", "Menlo", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); }
+    body {
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at 20% 18%, rgba(110, 167, 184, 0.14), transparent 24%),
+        radial-gradient(circle at 82% 16%, rgba(210, 170, 116, 0.14), transparent 26%),
+        linear-gradient(180deg, #080a0b 0%, #0d1011 100%);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 18px 26px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(8, 10, 11, 0.84);
+      backdrop-filter: blur(20px);
+    }
+
+    .brand { color: var(--text); text-decoration: none; }
+    .brand small, .eyebrow {
+      display: block;
+      color: var(--cyan);
+      font: 11px/1.4 var(--mono);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .brand strong { display: block; margin-top: 4px; font-size: 22px; }
+
+    .nav { display: flex; flex-wrap: wrap; gap: 10px; }
+    .nav a, .btn {
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 16px;
+      border: 1px solid var(--line-strong);
+      color: var(--text);
+      text-decoration: none;
+      background: rgba(17, 22, 24, 0.74);
+      transition: border-color .2s ease, color .2s ease, transform .2s ease;
+    }
+    .nav a:hover, .btn:hover { color: var(--amber); border-color: var(--amber); transform: translateY(-1px); }
+    .btn.primary { color: #080a0b; background: var(--text); border-color: var(--text); }
+    .btn.primary:hover { color: #080a0b; background: var(--amber); border-color: var(--amber); }
+
+    .page {
+      width: min(1480px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 30px 0 34px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 0.88fr) minmax(360px, 1.12fr);
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(17, 22, 24, 0.96), rgba(10, 13, 14, 0.98));
+      box-shadow: var(--shadow);
+    }
+
+    .hero-copy,
+    .hero-preview,
+    .library-list,
+    .asset-panel {
+      padding: 24px;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+    h1 {
+      margin-top: 12px;
+      font: 400 clamp(56px, 7vw, 102px)/0.88 var(--serif);
+      letter-spacing: -0.05em;
+    }
+
+    .lead {
+      margin-top: 18px;
+      max-width: 54ch;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .program-strip {
+      margin-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .program-chip {
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font: 10px/1.3 var(--mono);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .preview-stage {
+      position: relative;
+      min-height: 430px;
+      overflow: hidden;
+      background: #050708;
+    }
+
+    .preview-stage img,
+    .preview-stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .preview-stage::before,
+    .preview-stage::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .preview-stage::before {
+      background:
+        radial-gradient(circle at var(--px, 50%) var(--py, 44%), rgba(255,255,255,0.05), transparent 20%),
+        linear-gradient(110deg, transparent 18%, rgba(110, 167, 184, 0.16) 34%, rgba(210, 170, 116, 0.15) 52%, transparent 70%);
+      mix-blend-mode: screen;
+    }
+
+    .preview-stage::after {
+      background: radial-gradient(circle at 50% 50%, transparent 44%, rgba(0,0,0,0.54) 100%);
+    }
+
+    .preview-labels {
+      position: absolute;
+      inset: 18px 18px auto;
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      z-index: 2;
+      font: 10px/1.4 var(--mono);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .preview-actions {
+      position: absolute;
+      left: 18px;
+      bottom: 18px;
+      display: flex;
+      gap: 10px;
+      z-index: 2;
+    }
+
+    .preview-actions button {
+      min-height: 40px;
+      padding: 0 14px;
+      border: 1px solid var(--line-strong);
+      background: rgba(8, 10, 11, 0.78);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(340px, 0.82fr) minmax(0, 1.18fr);
+      gap: 20px;
+    }
+
+    .library-list {
+      display: grid;
+      gap: 10px;
+      align-content: start;
+      max-height: calc(100dvh - 250px);
+      overflow: auto;
+    }
+
+    .library-item {
+      display: grid;
+      grid-template-columns: 84px minmax(0, 1fr);
+      gap: 14px;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.02);
+      cursor: pointer;
+      transition: border-color .2s ease, transform .2s ease;
+    }
+
+    .library-item.active,
+    .library-item:hover {
+      border-color: var(--amber);
+      transform: translateY(-1px);
+    }
+
+    .library-item img {
+      width: 84px;
+      height: 60px;
+      object-fit: cover;
+      display: block;
+      background: #050708;
+    }
+
+    .library-item small {
+      display: block;
+      color: var(--muted);
+      font: 10px/1.4 var(--mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .library-item strong {
+      display: block;
+      margin-top: 6px;
+      font-size: 16px;
+      line-height: 1.2;
+    }
+
+    .asset-panel {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 20px;
+    }
+
+    .asset-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: end;
+    }
+
+    .asset-header h2 {
+      font: 400 clamp(44px, 4vw, 72px)/0.9 var(--serif);
+      letter-spacing: -0.05em;
+    }
+
+    .asset-status {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font: 10px/1.3 var(--mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .chip.verified { color: var(--green); border-color: rgba(128, 154, 116, 0.42); }
+
+    .asset-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 16px 0;
+    }
+
+    .asset-meta div {
+      display: grid;
+      gap: 4px;
+    }
+
+    .asset-meta dt {
+      color: var(--muted);
+      font: 10px/1.4 var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .asset-meta dd {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .asset-text {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    .path-box {
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.02);
+      color: var(--text);
+      font: 12px/1.6 var(--mono);
+      word-break: break-all;
+    }
+
+    .path-box strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--amber);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 10px;
+    }
+
+    @media (max-width: 1080px) {
+      .hero, .grid { grid-template-columns: 1fr; }
+      .library-list { max-height: none; }
+    }
+
+    @media (max-width: 720px) {
+      .topbar { padding: 16px; }
+      .page { width: min(100% - 20px, 1480px); }
+      .hero-copy, .hero-preview, .library-list, .asset-panel { padding: 18px; }
+      h1 { font-size: 64px; }
+      .asset-meta { grid-template-columns: 1fr; }
+      .library-item { grid-template-columns: 72px 1fr; }
+      .library-item img { width: 72px; height: 54px; }
+      .preview-stage { min-height: 320px; }
+    }
+  </style>
+  <script src="../showcase-nav.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../../outputs/project-showcase.html">
+      <small>TIM project / real folder</small>
+      <strong>Gallery Library</strong>
+    </a>
+    <nav class="nav" aria-label="Переходы">
+      <a href="../../outputs/project-showcase.html">Общая витрина</a>
+      <a href="video-flythrough.html">Видео-пролет</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <article class="card hero-copy">
+        <div class="eyebrow">Сменная медиабиблиотека</div>
+        <h1>gallery</h1>
+        <p class="lead">Здесь лежит реальная внутренняя библиотека проекта: изображения и видео, которые можно назначать в главную витрину или в видео-пролет без ручного поиска по большому файлу страницы.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="video-flythrough.html">Открыть видео-пролет</a>
+          <a class="btn" href="../../outputs/project-showcase.html">Вернуться к общей витрине</a>
+        </div>
+        <div class="program-strip" id="programStrip"></div>
+      </article>
+
+      <section class="card hero-preview">
+        <div class="preview-stage" id="previewStage" data-ambient>
+          <img id="previewImage" alt="">
+          <video id="previewVideo" playsinline loop muted hidden></video>
+          <div class="preview-labels"><span id="previewKind">Image</span><span id="previewStatus">Archive</span></div>
+          <div class="preview-actions">
+            <button id="previewToggle" type="button">Play</button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="grid">
+      <aside class="card library-list" id="libraryList" aria-label="Список ассетов"></aside>
+
+      <article class="card asset-panel">
+        <div class="asset-header">
+          <div>
+            <div class="eyebrow">Текущий asset</div>
+            <h2 id="assetTitle">Asset</h2>
+          </div>
+          <div class="asset-status">
+            <span class="chip" id="assetType">Image</span>
+            <span class="chip" id="assetVerified">Архив проекта</span>
+          </div>
+        </div>
+
+        <div>
+          <p class="asset-text" id="assetDescription"></p>
+          <dl class="asset-meta">
+            <div><dt>Год</dt><dd id="assetYear"></dd></div>
+            <div><dt>Материал</dt><dd id="assetMedium"></dd></div>
+            <div><dt>Размер</dt><dd id="assetSize"></dd></div>
+            <div><dt>Режим</dt><dd id="assetMode"></dd></div>
+          </dl>
+        </div>
+
+        <div class="path-box">
+          <strong>Физический путь замены</strong>
+          <span id="assetPath"></span>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="gallery-library.js"></script>
+  <script>
+    const data = window.TIMGalleryLibrary;
+    const library = data.library;
+    const program = data.getProgram();
+    const list = document.getElementById("libraryList");
+    const previewStage = document.getElementById("previewStage");
+    const previewImage = document.getElementById("previewImage");
+    const previewVideo = document.getElementById("previewVideo");
+    const previewToggle = document.getElementById("previewToggle");
+    const programStrip = document.getElementById("programStrip");
+    let activeIndex = 0;
+
+    function safePlay(video) {
+      const promise = video.play();
+      if (promise) promise.catch(() => {});
+    }
+
+    function stopPreviewVideo() {
+      previewVideo.pause();
+      previewVideo.currentTime = 0;
+    }
+
+    function renderProgramStrip() {
+      programStrip.innerHTML = "";
+      program.forEach((item, index) => {
+        const chip = document.createElement("span");
+        chip.className = "program-chip";
+        chip.textContent = `${String(index + 1).padStart(2, "0")} / ${item.title}`;
+        programStrip.appendChild(chip);
+      });
+    }
+
+    function renderList() {
+      list.innerHTML = "";
+      library.forEach((item, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "library-item";
+        button.innerHTML = `<img src="${item.thumb || item.poster || item.src}" alt=""><div><small>${item.type === "video" ? "video" : "image"} · ${item.localPath}</small><strong>${item.title}</strong></div>`;
+        button.addEventListener("click", () => setActive(index));
+        list.appendChild(button);
+      });
+    }
+
+    function setActive(index) {
+      activeIndex = index;
+      const item = library[index];
+      [...list.children].forEach((node, nodeIndex) => node.classList.toggle("active", nodeIndex === index));
+      document.getElementById("assetTitle").textContent = item.title;
+      document.getElementById("assetDescription").textContent = item.description;
+      document.getElementById("assetYear").textContent = item.year;
+      document.getElementById("assetMedium").textContent = item.medium;
+      document.getElementById("assetSize").textContent = item.size;
+      document.getElementById("assetMode").textContent = item.mode;
+      document.getElementById("assetPath").textContent = item.localPath;
+      document.getElementById("assetType").textContent = item.type === "video" ? "Видео" : "Изображение";
+      const verified = document.getElementById("assetVerified");
+      verified.textContent = item.status;
+      verified.classList.toggle("verified", !!item.verified);
+      document.getElementById("previewKind").textContent = item.type === "video" ? "Видео / library" : "Image / library";
+      document.getElementById("previewStatus").textContent = item.status;
+
+      stopPreviewVideo();
+      previewStage.dataset.mode = item.type;
+      if (item.type === "video") {
+        previewImage.hidden = true;
+        previewVideo.hidden = false;
+        previewVideo.poster = item.poster || item.thumb || "";
+        previewVideo.src = item.src;
+        previewToggle.textContent = "Play";
+      } else {
+        previewVideo.hidden = true;
+        previewImage.hidden = false;
+        previewImage.src = item.src;
+        previewImage.alt = item.alt;
+        previewToggle.textContent = "Свет";
+      }
+    }
+
+    previewToggle.addEventListener("click", () => {
+      const item = library[activeIndex];
+      if (item.type === "video") {
+        if (previewVideo.paused) {
+          safePlay(previewVideo);
+          previewToggle.textContent = "Pause";
+        } else {
+          previewVideo.pause();
+          previewToggle.textContent = "Play";
+        }
+      } else {
+        previewStage.animate(
+          [
+            { filter: "brightness(0.92) saturate(0.94)" },
+            { filter: "brightness(1.12) saturate(1.18)" },
+            { filter: "brightness(0.96) saturate(1)" }
+          ],
+          { duration: 1800, easing: "ease-in-out" }
+        );
+      }
+    });
+
+    previewStage.addEventListener("pointermove", (event) => {
+      const rect = previewStage.getBoundingClientRect();
+      previewStage.style.setProperty("--px", `${((event.clientX - rect.left) / rect.width) * 100}%`);
+      previewStage.style.setProperty("--py", `${((event.clientY - rect.top) / rect.height) * 100}%`);
+    });
+
+    renderProgramStrip();
+    renderList();
+    setActive(0);
+  </script>
+</body>
+</html>

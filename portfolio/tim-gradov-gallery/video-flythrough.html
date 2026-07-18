@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TIM | Video Flythrough</title>
+  <style>
+    :root {
+      --bg: #07090a;
+      --panel: #111618;
+      --panel-2: #161d20;
+      --line: rgba(240, 234, 223, 0.12);
+      --line-strong: rgba(240, 234, 223, 0.24);
+      --text: #f0eadf;
+      --muted: #a8ada8;
+      --amber: #d2aa74;
+      --cyan: #6ea7b8;
+      --coral: #cf775d;
+      --green: #809a74;
+      --serif: "Georgia", "Times New Roman", serif;
+      --sans: "Segoe UI", "Inter", sans-serif;
+      --mono: "Consolas", "Menlo", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); }
+    body {
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at 18% 20%, rgba(110,167,184,.12), transparent 22%),
+        radial-gradient(circle at 78% 16%, rgba(210,170,116,.12), transparent 24%),
+        linear-gradient(180deg, #060809 0%, #0b0e10 100%);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 26px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(7, 9, 10, 0.86);
+      backdrop-filter: blur(18px);
+    }
+
+    .brand, .nav a, .ghost-link {
+      color: var(--text);
+      text-decoration: none;
+    }
+    .brand small {
+      display: block;
+      color: var(--cyan);
+      font: 11px/1.4 var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+    .brand strong { display: block; margin-top: 4px; font-size: 22px; }
+    .nav { display: flex; flex-wrap: wrap; gap: 10px; }
+    .nav a, .control, .ghost-link {
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 16px;
+      border: 1px solid var(--line-strong);
+      background: rgba(17, 22, 24, 0.74);
+    }
+
+    .page {
+      width: min(1500px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 26px 0 34px;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      gap: 20px;
+      min-height: calc(100dvh - 140px);
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(17, 22, 24, 0.96), rgba(10, 13, 14, 0.98));
+      overflow: hidden;
+    }
+
+    .sidebar {
+      padding: 20px;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 16px;
+    }
+
+    .eyebrow {
+      color: var(--cyan);
+      font: 11px/1.4 var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+    h1 {
+      margin-top: 10px;
+      font: 400 clamp(48px, 5vw, 76px)/0.9 var(--serif);
+      letter-spacing: -0.05em;
+    }
+
+    .lead {
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .control {
+      color: var(--text);
+      cursor: pointer;
+      min-width: 86px;
+    }
+
+    .scene-list {
+      display: grid;
+      gap: 10px;
+      align-content: start;
+      overflow: auto;
+    }
+
+    .scene-item {
+      padding: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.02);
+      cursor: pointer;
+      transition: border-color .2s ease, transform .2s ease;
+    }
+
+    .scene-item.active,
+    .scene-item:hover {
+      border-color: var(--amber);
+      transform: translateY(-1px);
+    }
+
+    .scene-item small {
+      display: block;
+      color: var(--muted);
+      font: 10px/1.4 var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .scene-item strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 16px;
+      line-height: 1.24;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 8px;
+      color: var(--muted);
+      font: 11px/1.5 var(--mono);
+    }
+
+    .stage-wrap {
+      display: grid;
+      grid-template-rows: minmax(520px, 1fr) auto;
+    }
+
+    .stage {
+      position: relative;
+      overflow: hidden;
+      background: #050708;
+      min-height: 520px;
+    }
+
+    .stage img,
+    .stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: brightness(var(--image-brightness, 0.92)) saturate(var(--image-saturation, 1.08)) contrast(var(--image-contrast, 1.08));
+    }
+
+    .stage::before,
+    .stage::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .stage::before {
+      background:
+        linear-gradient(90deg,
+          transparent 0%,
+          hsla(var(--light-hue, 225), 88%, 70%, 0.00) 14%,
+          hsla(var(--light-hue, 225), 88%, 70%, calc(var(--light-strength, 0.5) * 0.58)) 32%,
+          hsla(var(--light-hue-next, 45), 92%, 66%, calc(var(--light-strength, 0.5) * 0.24)) 52%,
+          transparent 80%),
+        radial-gradient(circle at var(--beam-x, 44%) 48%, hsla(var(--light-hue, 225), 88%, 70%, calc(var(--light-strength, 0.5) * 0.42)), transparent 20%);
+      mix-blend-mode: screen;
+    }
+
+    .stage::after {
+      background:
+        radial-gradient(circle at 50% 46%, transparent 42%, rgba(0,0,0,.52) 100%),
+        linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,.42));
+    }
+
+    .stage-labels {
+      position: absolute;
+      inset: 20px 20px auto;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      font: 10px/1.4 var(--mono);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .stage-bottom {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      bottom: 20px;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: end;
+    }
+
+    .play-note {
+      max-width: 44ch;
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .readout {
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .readout h2 {
+      font: 400 clamp(34px, 3vw, 58px)/0.92 var(--serif);
+      letter-spacing: -0.04em;
+    }
+
+    .readout p {
+      margin-top: 12px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 15px;
+      max-width: 56ch;
+    }
+
+    .stats {
+      display: grid;
+      gap: 8px;
+      justify-items: end;
+      color: var(--muted);
+      font: 11px/1.5 var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    @media (max-width: 1120px) {
+      .shell { grid-template-columns: 1fr; }
+      .stage-wrap { grid-template-rows: 460px auto; }
+    }
+
+    @media (max-width: 720px) {
+      .topbar { padding: 16px; }
+      .page { width: min(100% - 20px, 1500px); }
+      .sidebar, .readout { padding: 16px; }
+      .stage-wrap { grid-template-rows: 320px auto; }
+      .stage-bottom { display: block; }
+      .stats { justify-items: start; margin-top: 14px; }
+      h1 { font-size: 54px; }
+      .readout { grid-template-columns: 1fr; }
+    }
+  </style>
+  <script src="../showcase-nav.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../../outputs/project-showcase.html">
+      <small>TIM project / moving preview</small>
+      <strong>Video Flythrough</strong>
+    </a>
+    <nav class="nav" aria-label="Переходы">
+      <a href="../../outputs/project-showcase.html">Общая витрина</a>
+      <a href="index.html">Gallery library</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <section class="shell">
+      <aside class="card sidebar">
+        <div>
+          <div class="eyebrow">Сцены</div>
+          <h1>play</h1>
+        </div>
+        <p class="lead">Этот режим собирает отдельный пролет из текущих ассетов library: видео может идти само, а изображения получают управляемый LED-переход.</p>
+        <div class="controls">
+          <button class="control" id="flyPlay" type="button">Play</button>
+          <button class="control" id="flyPrev" type="button">Prev</button>
+          <button class="control" id="flyNext" type="button">Next</button>
+        </div>
+        <div class="scene-list" id="sceneList"></div>
+        <div class="timeline">
+          <span id="flyCounter">01 / 04</span>
+          <span id="flyStatus">Световой цикл готов</span>
+        </div>
+      </aside>
+
+      <section class="card stage-wrap">
+        <div class="stage" id="flyStage">
+          <img id="flyImage" alt="">
+          <video id="flyVideo" playsinline loop muted hidden></video>
+          <div class="stage-labels"><span id="flyKind">Видео</span><span id="flyTime">00:00 / 00:30</span></div>
+          <div class="stage-bottom">
+            <div class="play-note" id="flyNote"></div>
+            <a class="ghost-link" href="index.html">Открыть исходную library</a>
+          </div>
+        </div>
+
+        <div class="readout">
+          <div>
+            <div class="eyebrow">Текущая сцена</div>
+            <h2 id="flyTitle">Scene</h2>
+            <p id="flyDescription"></p>
+          </div>
+          <div class="stats">
+            <span id="flyMode">mode</span>
+            <span id="flyPath">path</span>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="gallery-library.js"></script>
+  <script>
+    const data = window.TIMGalleryLibrary;
+    const scenes = data.getFlythrough();
+    const stage = document.getElementById("flyStage");
+    const flyImage = document.getElementById("flyImage");
+    const flyVideo = document.getElementById("flyVideo");
+    const flyTime = document.getElementById("flyTime");
+    const flyPlay = document.getElementById("flyPlay");
+    const flyCounter = document.getElementById("flyCounter");
+    const flyStatus = document.getElementById("flyStatus");
+    const sceneList = document.getElementById("sceneList");
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let activeIndex = 0;
+    let autoplay = !reducedMotion;
+    let spectrumPosition = 12;
+    let spectrumFrameTime = performance.now();
+    let sceneStarted = performance.now();
+
+    const spectrumStops = [
+      { position: 0, hue: 275, label: "Фиолетовый" },
+      { position: 14, hue: 225, label: "Синий" },
+      { position: 32, hue: 185, label: "Циан" },
+      { position: 50, hue: 118, label: "Зеленый" },
+      { position: 70, hue: 42, label: "Янтарь" },
+      { position: 88, hue: 6, label: "Красный" },
+      { position: 100, hue: 275, label: "Фиолетовый" }
+    ];
+
+    function safePlay(video) {
+      const promise = video.play();
+      if (promise) promise.catch(() => {});
+    }
+
+    function interpolateHue(start, end, amount) {
+      const delta = ((end - start + 540) % 360) - 180;
+      return (start + delta * amount + 360) % 360;
+    }
+
+    function spectralState(position) {
+      const nextIndex = spectrumStops.findIndex((stop) => stop.position > position);
+      const upper = spectrumStops[nextIndex === -1 ? spectrumStops.length - 1 : nextIndex];
+      const lower = spectrumStops[Math.max(0, (nextIndex === -1 ? spectrumStops.length - 2 : nextIndex - 1))];
+      const span = Math.max(upper.position - lower.position, 1);
+      const amount = Math.min(Math.max((position - lower.position) / span, 0), 1);
+      return {
+        hue: interpolateHue(lower.hue, upper.hue, amount),
+        nextHue: upper.hue,
+        label: amount < 0.5 ? lower.label : upper.label,
+        strength: 0.32 + Math.sin((position / 100) * Math.PI) * 0.38
+      };
+    }
+
+    function renderSpectrum() {
+      const state = spectralState(spectrumPosition);
+      stage.style.setProperty("--light-hue", state.hue.toFixed(2));
+      stage.style.setProperty("--light-hue-next", state.nextHue.toFixed(2));
+      stage.style.setProperty("--light-strength", state.strength.toFixed(2));
+      stage.style.setProperty("--image-brightness", (0.86 + state.strength * 0.12).toFixed(3));
+      stage.style.setProperty("--image-saturation", (1 + state.strength * 0.2).toFixed(3));
+      stage.style.setProperty("--image-contrast", (1.04 + state.strength * 0.12).toFixed(3));
+      stage.style.setProperty("--beam-x", `${14 + spectrumPosition * 0.72}%`);
+      flyStatus.textContent = `Свет: ${state.label}`;
+    }
+
+    function stopVideo() {
+      flyVideo.pause();
+      flyVideo.currentTime = 0;
+      flyTime.textContent = "00:00 / 00:30";
+    }
+
+    function updateList() {
+      sceneList.innerHTML = "";
+      scenes.forEach((item, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "scene-item";
+        button.innerHTML = `<small>${String(index + 1).padStart(2, "0")} · ${item.type}</small><strong>${item.title}</strong>`;
+        button.addEventListener("click", () => setScene(index, true));
+        sceneList.appendChild(button);
+      });
+    }
+
+    function setScene(index, pauseAutoplay = false) {
+      activeIndex = (index + scenes.length) % scenes.length;
+      if (pauseAutoplay) autoplay = false;
+      const item = scenes[activeIndex];
+      [...sceneList.children].forEach((node, nodeIndex) => node.classList.toggle("active", nodeIndex === activeIndex));
+      flyCounter.textContent = `${String(activeIndex + 1).padStart(2, "0")} / ${String(scenes.length).padStart(2, "0")}`;
+      document.getElementById("flyTitle").textContent = item.title;
+      document.getElementById("flyDescription").textContent = item.description;
+      document.getElementById("flyMode").textContent = `${item.type} · ${item.mode}`;
+      document.getElementById("flyPath").textContent = item.localPath;
+      document.getElementById("flyKind").textContent = item.type === "video" ? "Видео / play" : "Изображение / LED";
+      document.getElementById("flyNote").textContent = item.type === "video"
+        ? "Видео идет как опорная сцена. На паузе можно обсуждать тайминг и замену ролика."
+        : "Статичное изображение получает живой цветовой пролет: оно годится как сменная сцена до появления нового ролика.";
+
+      stopVideo();
+      if (item.type === "video") {
+        flyImage.hidden = true;
+        flyVideo.hidden = false;
+        flyVideo.poster = item.poster || item.thumb || "";
+        flyVideo.src = item.src;
+        if (autoplay) safePlay(flyVideo);
+      } else {
+        flyVideo.hidden = true;
+        flyImage.hidden = false;
+        flyImage.src = item.src;
+        flyImage.alt = item.alt;
+      }
+
+      sceneStarted = performance.now();
+      flyPlay.textContent = autoplay ? "Pause" : "Play";
+    }
+
+    function togglePlayback() {
+      autoplay = !autoplay;
+      const current = scenes[activeIndex];
+      if (current.type === "video") {
+        if (autoplay) safePlay(flyVideo); else flyVideo.pause();
+      }
+      flyPlay.textContent = autoplay ? "Pause" : "Play";
+    }
+
+    function animate(now) {
+      const delta = Math.min((now - spectrumFrameTime) / 1000, 0.1);
+      spectrumFrameTime = now;
+      if (autoplay && !reducedMotion) {
+        spectrumPosition = (spectrumPosition + delta * 18) % 100;
+        renderSpectrum();
+      }
+
+      const current = scenes[activeIndex];
+      if (current.type === "video") {
+        const currentTime = flyVideo.currentTime || 0;
+        const duration = flyVideo.duration || 30;
+        flyTime.textContent = `${currentTime.toFixed(1).padStart(4, "0")} / ${duration.toFixed(1).padStart(4, "0")}`;
+      } else {
+        const elapsed = (now - sceneStarted) / 1000;
+        flyTime.textContent = `${elapsed.toFixed(1).padStart(4, "0")} / 08.0`;
+        if (autoplay && elapsed > 8) setScene(activeIndex + 1);
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    stage.addEventListener("pointermove", (event) => {
+      const rect = stage.getBoundingClientRect();
+      stage.style.setProperty("--beam-x", `${((event.clientX - rect.left) / rect.width) * 100}%`);
+    });
+
+    flyPlay.addEventListener("click", togglePlayback);
+    document.getElementById("flyPrev").addEventListener("click", () => setScene(activeIndex - 1, true));
+    document.getElementById("flyNext").addEventListener("click", () => setScene(activeIndex + 1, true));
+    flyVideo.addEventListener("ended", () => setScene(activeIndex + 1));
+
+    updateList();
+    renderSpectrum();
+    setScene(0);
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

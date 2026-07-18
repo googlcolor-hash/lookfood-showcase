@@ -8,6 +8,7 @@
     ['Витрина', 'outputs/project-showcase.html'],
     ['FOLGA', 'portfolio/folga/index.html'],
     ['Такси', 'portfolio/taxi/index.html'],
+    ['Галерея Градова', 'portfolio/tim-gradov-gallery/tim-gradov-artist-info.html#collection'],
     ['Зелёная волна', 'portfolio/green-wave/index.html'],
     ['Кирпич / BAT', 'portfolio/kirpich/index.html'],
     ['Holo Stage', 'portfolio/holo-stage/projector-constructor.html'],
