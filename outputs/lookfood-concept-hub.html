@@ -1,0 +1,1654 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Итоговая концепция LOOKFOOD: выводы, границы, риски и дальнейшие шаги.">
+  <title>LOOKFOOD — итоговая концепция</title>
+  <link rel="stylesheet" href="./lookfood-site-shell.css">
+  <script src="./lookfood-site-shell.js" defer></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #101412;
+      --ink-2: #151b17;
+      --panel: #1c2520;
+      --panel-2: #222e27;
+      --ivory: #f3efe5;
+      --soft: #c7cec7;
+      --muted: #98a39a;
+      --line: rgba(243, 239, 229, .12);
+      --line-strong: rgba(243, 239, 229, .22);
+      --sun: #ffd36a;
+      --leaf: #7db085;
+      --water: #91d2c7;
+      --sakura: #eca7b7;
+      --coral: #e17a68;
+      --blue: #89aee6;
+      --shadow: 0 24px 80px rgba(0, 0, 0, .34);
+      --radius-lg: 28px;
+      --radius-md: 20px;
+      --radius-sm: 13px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      color: var(--ivory);
+      background:
+        radial-gradient(circle at 82% -10%, rgba(255, 211, 106, .16), transparent 31rem),
+        radial-gradient(circle at 8% 30%, rgba(236, 167, 183, .08), transparent 28rem),
+        linear-gradient(145deg, #0e1210, #121814 56%, #101412);
+      font-family: "Segoe UI Variable", "Segoe UI", Arial, sans-serif;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { color: inherit; }
+    a { color: var(--water); }
+    a:hover { color: var(--sun); }
+    button:focus-visible, a:focus-visible, summary:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--sun);
+      outline-offset: 3px;
+    }
+
+    .shell { width: min(1760px, calc(100% - 48px)); margin: 0 auto; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      min-height: 74px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 24px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(14, 18, 16, .88);
+      backdrop-filter: blur(20px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      white-space: nowrap;
+      font-size: 14px;
+      font-weight: 850;
+      letter-spacing: .09em;
+    }
+    .brand-mark {
+      width: 31px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: conic-gradient(from 205deg, var(--sun), var(--sakura), var(--water), var(--leaf), var(--sun));
+      box-shadow: 0 0 36px rgba(255, 211, 106, .22);
+    }
+    .nav { display: flex; justify-content: center; gap: 5px; }
+    .nav-button {
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 9px 13px;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+      transition: color .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .nav-button:hover { color: var(--ivory); background: rgba(255, 255, 255, .035); }
+    .nav-button.active { color: #101412; border-color: var(--sun); background: var(--sun); }
+    .meta { color: var(--muted); font-size: 12px; white-space: nowrap; }
+
+    main { padding: 25px 0 48px; }
+    .view { display: none; animation: reveal .32s ease both; }
+    .view.active { display: block; }
+    @keyframes reveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(390px, .65fr);
+      gap: 20px;
+    }
+    .hero-copy, .decision-card, .card, .section-card {
+      border: 1px solid var(--line);
+      background: linear-gradient(145deg, rgba(31, 43, 36, .95), rgba(22, 29, 25, .95));
+      box-shadow: var(--shadow);
+    }
+    .hero-copy {
+      position: relative;
+      overflow: hidden;
+      min-height: 390px;
+      padding: 40px 44px;
+      border-radius: var(--radius-lg);
+    }
+    .hero-copy::after {
+      content: "";
+      position: absolute;
+      right: -90px;
+      top: -130px;
+      width: 390px;
+      height: 390px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 211, 106, .33), rgba(236, 167, 183, .09) 42%, transparent 70%);
+      pointer-events: none;
+    }
+    .eyebrow {
+      color: var(--sun);
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+    h1 {
+      max-width: 1000px;
+      margin: 15px 0 18px;
+      font-size: clamp(40px, 4.45vw, 74px);
+      line-height: .98;
+      letter-spacing: -.055em;
+    }
+    h1 em, .display-accent {
+      color: var(--sun);
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 500;
+      font-style: italic;
+    }
+    .lead {
+      max-width: 900px;
+      margin: 0;
+      color: #d8dfda;
+      font-size: clamp(17px, 1.22vw, 21px);
+      line-height: 1.56;
+    }
+    .hero-actions { display: flex; gap: 10px; margin-top: 26px; }
+    .action {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 0 16px;
+      color: var(--ivory);
+      background: rgba(255, 255, 255, .03);
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .action.primary { color: #111512; border-color: var(--sun); background: var(--sun); font-weight: 750; }
+
+    .decision-card {
+      min-height: 390px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px;
+      border-radius: var(--radius-lg);
+    }
+    .decision-status { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .pill.go { color: var(--leaf); background: rgba(125, 176, 133, .13); }
+    .pill.stop { color: #f09a87; background: rgba(225, 122, 104, .13); }
+    .decision-card h2 { margin: 20px 0 10px; font-size: 31px; line-height: 1.05; letter-spacing: -.035em; }
+    .decision-card p { margin: 0; color: var(--soft); line-height: 1.5; }
+    .trust-stack { display: grid; gap: 7px; margin-top: 22px; }
+    .trust-row { display: grid; grid-template-columns: 94px 1fr auto; align-items: center; gap: 9px; font-size: 11px; color: var(--muted); }
+    .trust-bar { height: 8px; border-radius: 8px; background: rgba(255, 255, 255, .06); overflow: hidden; }
+    .trust-bar i { display: block; height: 100%; border-radius: inherit; }
+    .trust-row:nth-child(1) i { width: 100%; background: var(--water); }
+    .trust-row:nth-child(2) i { width: 76%; background: var(--leaf); }
+    .trust-row:nth-child(3) i { width: 48%; background: var(--sakura); }
+    .trust-row:nth-child(4) i { width: 15%; background: var(--coral); }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .card { padding: 18px 20px; border-radius: var(--radius-md); }
+    .card strong { display: block; margin-bottom: 7px; font-size: 24px; line-height: 1.05; }
+    .card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.42; }
+    .card[data-tone="sun"] strong { color: var(--sun); }
+    .card[data-tone="leaf"] strong { color: var(--leaf); }
+    .card[data-tone="water"] strong { color: var(--water); }
+    .card[data-tone="sakura"] strong { color: var(--sakura); }
+
+    .calm-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+    .section-card { padding: 24px 26px; border-radius: var(--radius-md); box-shadow: none; }
+    .section-card h2, .section-card h3 { margin: 0 0 12px; letter-spacing: -.025em; }
+    .section-card h2 { font-size: 25px; }
+    .section-card h3 { font-size: 18px; }
+    .section-card p, .section-card li { color: var(--soft); line-height: 1.54; }
+    .section-card ul { margin: 0; padding-left: 20px; }
+    .section-card li + li { margin-top: 7px; }
+    .calm { border-color: rgba(125, 176, 133, .25); }
+    .alarm { border-color: rgba(225, 122, 104, .25); }
+    .calm h2 { color: var(--leaf); }
+    .alarm h2 { color: #f09a87; }
+
+    .view-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, .46fr);
+      gap: 20px;
+      margin-bottom: 18px;
+    }
+    .view-title, .view-note {
+      padding: 26px 30px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: rgba(28, 37, 32, .8);
+    }
+    .view-title h2 { max-width: 900px; margin: 8px 0 0; font-size: clamp(31px, 3.2vw, 52px); line-height: 1; letter-spacing: -.045em; }
+    .view-note { display: flex; align-items: center; color: var(--soft); line-height: 1.5; }
+
+    .concept-flow {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .flow-step {
+      position: relative;
+      min-height: 170px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: rgba(28, 37, 32, .78);
+    }
+    .flow-step:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      z-index: 2;
+      right: -17px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      display: grid;
+      place-items: center;
+      color: var(--sun);
+      background: var(--ink);
+    }
+    .flow-step b { display: block; color: var(--sun); font-size: 11px; letter-spacing: .1em; }
+    .flow-step strong { display: block; margin: 15px 0 8px; font-size: 19px; line-height: 1.08; }
+    .flow-step p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .quote {
+      margin: 0;
+      padding: 22px;
+      border-left: 3px solid var(--sun);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      color: var(--ivory);
+      background: rgba(255, 211, 106, .07);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 19px;
+      line-height: 1.48;
+    }
+    .layer-list { display: grid; gap: 9px; }
+    .layer {
+      display: grid;
+      grid-template-columns: 35px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, .02);
+    }
+    .layer-index { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; color: #111; background: var(--water); font-weight: 800; }
+    .layer:nth-child(2) .layer-index { background: var(--leaf); }
+    .layer:nth-child(3) .layer-index { background: var(--sakura); }
+    .layer:nth-child(4) .layer-index { color: var(--ivory); background: var(--coral); }
+    .layer strong { font-size: 14px; }
+    .layer span:last-child { color: var(--muted); font-size: 11px; }
+
+    .risk-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .filter {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 12px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, .02);
+      cursor: pointer;
+    }
+    .filter.active { color: #111; border-color: var(--sun); background: var(--sun); }
+    .table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-md); background: rgba(18, 24, 20, .72); }
+    table { width: 100%; min-width: 1060px; border-collapse: collapse; }
+    th { padding: 13px 15px; color: var(--muted); background: #18201c; text-align: left; font-size: 11px; letter-spacing: .09em; text-transform: uppercase; }
+    td { padding: 15px; border-top: 1px solid var(--line); color: var(--soft); vertical-align: top; font-size: 13px; line-height: 1.45; }
+    td:first-child { color: var(--ivory); font-weight: 700; }
+    tr:hover td { background: rgba(255, 255, 255, .018); }
+    tr.hidden { display: none; }
+
+    .boundary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .boundary-card { min-height: 350px; }
+    .boundary-card.use { border-color: rgba(125, 176, 133, .3); }
+    .boundary-card.caveat { border-color: rgba(255, 211, 106, .3); }
+    .boundary-card.no { border-color: rgba(225, 122, 104, .3); }
+    .boundary-card.use h2 { color: var(--leaf); }
+    .boundary-card.caveat h2 { color: var(--sun); }
+    .boundary-card.no h2 { color: #f09a87; }
+
+    .roadmap { display: grid; gap: 11px; }
+    .gate {
+      display: grid;
+      grid-template-columns: 94px minmax(220px, .4fr) 1fr auto;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: rgba(28, 37, 32, .76);
+    }
+    .gate-code { color: var(--sun); font-size: 11px; font-weight: 850; letter-spacing: .12em; }
+    .gate strong { font-size: 17px; }
+    .gate p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .gate-state { white-space: nowrap; }
+
+    details {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: rgba(28, 37, 32, .76);
+    }
+    details + details { margin-top: 9px; }
+    summary { padding: 17px 19px; cursor: pointer; font-weight: 700; }
+    details p { margin: 0; padding: 0 19px 18px; color: var(--soft); line-height: 1.52; }
+
+    .gate0-shell { display: grid; gap: 14px; }
+    .gate0-dashboard {
+      display: grid;
+      grid-template-columns: minmax(260px, .85fr) minmax(0, 1.6fr) auto;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: rgba(28, 37, 32, .82);
+    }
+    .gate0-score strong { display: block; color: var(--sun); font-size: 23px; }
+    .gate0-score span, .gate0-note { color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .gate0-progress { height: 11px; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,.06); }
+    .gate0-progress i { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--leaf), var(--sun)); transition: width .2s ease; }
+    .gate0-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+    .gate0-actions .action { min-height: 38px; font-size: 12px; }
+    .gate0-criteria {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0,1fr));
+      gap: 8px;
+    }
+    .criterion { padding: 12px 13px; border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--soft); background: rgba(255,255,255,.018); font-size: 12px; line-height: 1.38; }
+    .criterion b { display: block; margin-bottom: 4px; color: var(--ivory); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+    .question-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .question-card { padding: 18px; border: 1px solid var(--line); border-radius: var(--radius-md); background: rgba(28,37,32,.76); }
+    .question-card[data-status="answered"] { border-color: rgba(255,211,106,.34); }
+    .question-card[data-status="confirmed"] { border-color: rgba(125,176,133,.55); }
+    .question-card[data-status="blocked"] { border-color: rgba(225,122,104,.55); }
+    .question-head { display: grid; grid-template-columns: 34px 1fr auto; align-items: start; gap: 11px; }
+    .question-number { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 50%; color: #111; background: var(--sun); font-size: 12px; font-weight: 850; }
+    .question-head h3 { margin: 2px 0 5px; font-size: 16px; line-height: 1.2; }
+    .question-head p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.42; }
+    .question-status {
+      min-width: 132px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 7px 10px;
+      color: var(--soft);
+      background: #18201c;
+    }
+    .question-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 14px; }
+    .question-fields label { display: grid; gap: 6px; color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; }
+    .question-fields label:first-child { grid-column: 1 / -1; }
+    textarea {
+      width: 100%;
+      min-height: 72px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 10px 11px;
+      color: var(--ivory);
+      background: rgba(9,13,11,.58);
+      line-height: 1.4;
+    }
+    .question-fields label:first-child textarea { min-height: 88px; }
+    .gate0-message { min-height: 18px; color: var(--leaf); font-size: 12px; }
+
+    .feedback-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      touch-action: none;
+    }
+    .feedback-canvas.is-active { pointer-events: auto; cursor: crosshair; }
+    .feedback-canvas.is-eraser { cursor: cell; }
+    .feedback-dock {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 92;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 54px;
+      border: 1px solid rgba(255, 211, 106, .5);
+      border-radius: 999px;
+      padding: 7px 9px 7px 16px;
+      color: #111512;
+      background: var(--sun);
+      box-shadow: 0 18px 60px rgba(0, 0, 0, .46);
+      font-weight: 850;
+      cursor: pointer;
+    }
+    .feedback-dock svg { width: 20px; height: 20px; }
+    .feedback-count { min-width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; color: var(--ivory); background: #18201c; font-size: 12px; }
+    .feedback-panel {
+      position: fixed;
+      z-index: 96;
+      top: 14px;
+      right: 14px;
+      bottom: 14px;
+      width: min(438px, calc(100vw - 28px));
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+      overflow: hidden;
+      border: 1px solid rgba(255, 211, 106, .32);
+      border-radius: 26px;
+      color: var(--ivory);
+      background: rgba(16, 21, 18, .97);
+      box-shadow: 0 30px 110px rgba(0, 0, 0, .62);
+      backdrop-filter: blur(24px);
+      transform: translateX(calc(100% + 30px));
+      opacity: 0;
+      pointer-events: none;
+      transition: transform .24s ease, opacity .2s ease;
+    }
+    .feedback-panel.is-open { transform: none; opacity: 1; pointer-events: auto; }
+    .feedback-head { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 20px 20px 14px; border-bottom: 1px solid var(--line); }
+    .feedback-head h2 { margin: 4px 0 4px; font-size: 25px; letter-spacing: -.035em; }
+    .feedback-head p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .feedback-close { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: rgba(255,255,255,.025); cursor: pointer; }
+    .feedback-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+    .feedback-tab { border: 1px solid transparent; border-radius: 999px; padding: 9px 10px; color: var(--muted); background: transparent; cursor: pointer; font-size: 12px; font-weight: 750; }
+    .feedback-tab.active { color: #111512; border-color: var(--sun); background: var(--sun); }
+    .feedback-content { min-height: 0; overflow: auto; padding: 15px 16px 24px; }
+    .feedback-pane { display: none; }
+    .feedback-pane.active { display: block; }
+    .feedback-field { display: grid; gap: 7px; margin-bottom: 13px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+    .feedback-field input, .feedback-field select, .feedback-field textarea {
+      width: 100%;
+      border: 1px solid var(--line-strong);
+      border-radius: 13px;
+      padding: 11px 12px;
+      color: var(--ivory);
+      background: rgba(7, 10, 8, .68);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .feedback-field textarea { min-height: 116px; }
+    .feedback-target { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; margin-bottom: 13px; padding: 12px; border: 1px dashed rgba(255,211,106,.34); border-radius: 14px; background: rgba(255,211,106,.045); }
+    .feedback-target strong { display: block; font-size: 13px; }
+    .feedback-target span { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .feedback-button {
+      min-height: 40px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 0 13px;
+      color: var(--ivory);
+      background: rgba(255,255,255,.035);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 750;
+    }
+    .feedback-button:hover { border-color: rgba(255,211,106,.55); }
+    .feedback-button.primary { color: #111512; border-color: var(--sun); background: var(--sun); }
+    .feedback-button.danger { color: #f09a87; }
+    .feedback-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .feedback-voice { margin: 13px 0; padding: 12px; border: 1px solid var(--line); border-radius: 15px; background: rgba(255,255,255,.018); }
+    .feedback-voice-row { display: flex; align-items: center; gap: 9px; }
+    .record-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--coral); }
+    .is-recording .record-dot { animation: recordPulse 1s ease infinite; }
+    @keyframes recordPulse { 50% { box-shadow: 0 0 0 8px rgba(225,122,104,.12); } }
+    .feedback-voice small { display: block; margin-top: 8px; color: var(--muted); line-height: 1.4; }
+    .feedback-voice audio { width: 100%; height: 38px; margin-top: 10px; }
+    .feedback-message { min-height: 18px; margin-top: 9px; color: var(--leaf); font-size: 12px; }
+    .feedback-empty { padding: 28px 18px; border: 1px dashed var(--line-strong); border-radius: 16px; color: var(--muted); text-align: center; line-height: 1.5; }
+    .feedback-feed { display: grid; gap: 10px; }
+    .feedback-note { padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,.02); }
+    .feedback-note-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .feedback-note-type { color: var(--sun); font-size: 10px; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
+    .feedback-note time { color: var(--muted); font-size: 10px; }
+    .feedback-note p { margin: 0 0 9px; color: var(--soft); line-height: 1.48; white-space: pre-wrap; }
+    .feedback-note-meta { display: flex; flex-wrap: wrap; gap: 6px; color: var(--muted); font-size: 10px; }
+    .feedback-note-actions { display: flex; gap: 7px; margin-top: 11px; }
+    .feedback-note-actions button { min-height: 30px; padding: 0 10px; }
+    .feedback-note audio { width: 100%; height: 34px; margin-top: 10px; }
+    .tool-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .draw-tool { min-height: 70px; display: grid; place-items: center; gap: 5px; border: 1px solid var(--line); border-radius: 15px; color: var(--muted); background: rgba(255,255,255,.018); cursor: pointer; font-size: 11px; }
+    .draw-tool svg { width: 22px; height: 22px; }
+    .draw-tool.active { color: #111512; border-color: var(--sun); background: var(--sun); }
+    .color-row { display: flex; gap: 9px; margin: 14px 0; }
+    .draw-color { width: 30px; height: 30px; border: 2px solid transparent; border-radius: 50%; background: var(--color); cursor: pointer; }
+    .draw-color.active { border-color: var(--ivory); box-shadow: 0 0 0 3px rgba(255,255,255,.1); }
+    .feedback-foot { display: flex; justify-content: space-between; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); background: rgba(10,14,11,.9); }
+    .feedback-foot small { max-width: 210px; color: var(--muted); line-height: 1.35; }
+    body.feedback-drawing { user-select: none; }
+
+    .artifact-grid, .source-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .artifact, .source {
+      min-height: 125px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      color: inherit;
+      background: rgba(28, 37, 32, .72);
+      text-decoration: none;
+    }
+    .artifact:hover, .source:hover { border-color: rgba(255, 211, 106, .42); background: rgba(34, 46, 39, .86); }
+    .artifact small, .source small { display: block; margin-bottom: 10px; color: var(--muted); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+    .artifact strong, .source strong { display: block; margin-bottom: 6px; font-size: 16px; }
+    .artifact span, .source span { color: var(--muted); font-size: 12px; line-height: 1.42; }
+    .source-group { margin-top: 18px; }
+    .source-group h3 { color: var(--sun); }
+
+    .footer-note {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media (max-width: 1220px) {
+      .topbar { grid-template-columns: auto 1fr; }
+      .nav { grid-column: 1 / -1; order: 3; justify-content: flex-start; overflow: auto; padding-bottom: 10px; }
+      .meta { justify-self: end; }
+      .hero, .view-head { grid-template-columns: 1fr; }
+      .summary-grid { grid-template-columns: repeat(2, 1fr); }
+      .concept-flow { grid-template-columns: 1fr 1fr; }
+      .flow-step:not(:last-child)::after { display: none; }
+      .three-col, .boundary-grid, .artifact-grid, .source-grid { grid-template-columns: 1fr 1fr; }
+      .gate0-dashboard { grid-template-columns: 1fr; }
+      .gate0-actions { justify-content: flex-start; }
+      .gate0-criteria { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 22px, 1760px); }
+      .topbar { gap: 12px; }
+      .brand { font-size: 12px; }
+      .meta { display: none; }
+      main { padding-top: 14px; }
+      .hero-copy { min-height: auto; padding: 28px 24px; }
+      .decision-card { min-height: auto; }
+      .summary-grid, .calm-grid, .two-col, .three-col, .boundary-grid, .artifact-grid, .source-grid, .concept-flow { grid-template-columns: 1fr; }
+      .gate0-criteria, .question-list, .question-fields { grid-template-columns: 1fr; }
+      .question-head { grid-template-columns: 34px 1fr; }
+      .question-status { grid-column: 2; justify-self: start; }
+      .gate { grid-template-columns: 72px 1fr; }
+      .gate p, .gate-state { grid-column: 2; }
+      .view-title, .view-note, .section-card { padding: 22px; }
+      .footer-note { flex-direction: column; }
+      .feedback-dock { right: 12px; bottom: 12px; min-height: 48px; }
+      .feedback-panel { top: auto; right: 7px; bottom: 7px; left: 7px; width: auto; max-height: 88vh; border-radius: 24px; transform: translateY(calc(100% + 20px)); }
+      .feedback-panel.is-open { transform: none; }
+      .feedback-head { padding: 16px 17px 12px; }
+      .feedback-content { padding: 13px 14px 22px; }
+      .tool-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar shell">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span>LOOKFOOD / КОНЦЕПЦИЯ</div>
+    <nav class="nav" aria-label="Разделы итоговой концепции">
+      <button class="nav-button active" data-view="overview">Вывод</button>
+      <button class="nav-button" data-view="concept">Концепция</button>
+      <button class="nav-button" data-view="risks">Риски</button>
+      <button class="nav-button" data-view="tradition">Sowa Rigpa</button>
+      <button class="nav-button" data-view="china">Китайская модель</button>
+      <button class="nav-button" data-view="roadmap">Следующие шаги</button>
+      <button class="nav-button" data-view="questions">Gate 0</button>
+      <button class="nav-button" data-view="sources">Материалы</button>
+    </nav>
+    <div class="meta">18.07.2026 · 7 исследований · итоговый синтез</div>
+  </header>
+
+  <main class="shell">
+    <section class="view active" id="overview" aria-labelledby="overview-title">
+      <div class="hero">
+        <article class="hero-copy">
+          <div class="eyebrow">Как жить, чтобы быть?</div>
+          <h1 id="overview-title">Не цифровой целитель.<br><em>Навигатор повседневного выбора.</em></h1>
+          <p class="lead">LOOKFOOD помогает человеку увидеть свой реальный контекст, получить несколько объяснимых вариантов питания и сохранить право выбора. Сильная идея — не в обещании здоровья, а в архитектуре доверия: что учтено, откуда взялось правило и где заканчивается знание.</p>
+          <div class="hero-actions">
+            <button class="action primary" data-jump="concept">Посмотреть концепцию →</button>
+            <button class="action" data-jump="roadmap">Что делать дальше</button>
+          </div>
+        </article>
+        <aside class="decision-card">
+          <div>
+            <div class="decision-status"><span class="eyebrow">Решение</span><span class="pill go">GO с условиями</span></div>
+            <h2>Идея сильная.<br>Медицинская громкость ей мешает.</h2>
+            <p>Запускать как wellness- и food-literacy сервис. Диагностику, лечение, иммунные обещания и календарное управление лекарствами — не внедрять.</p>
+          </div>
+          <div class="trust-stack" aria-label="Четыре слоя доверия">
+            <div class="trust-row"><span>Наука</span><span class="trust-bar"><i></i></span><b>совет</b></div>
+            <div class="trust-row"><span>Экспертиза</span><span class="trust-bar"><i></i></span><b>после ревью</b></div>
+            <div class="trust-row"><span>Традиция</span><span class="trust-bar"><i></i></span><b>справка</b></div>
+            <div class="trust-row"><span>Опасный claim</span><span class="trust-bar"><i></i></span><b>стоп</b></div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="summary-grid" aria-label="Главные показатели решения">
+        <article class="card" data-tone="sun"><strong>1 позиция</strong><p>wellness-навигация и пищевая грамотность</p></article>
+        <article class="card" data-tone="leaf"><strong>7 исследований</strong><p>традиции, claims, история и рынок</p></article>
+        <article class="card" data-tone="water"><strong>4 слоя</strong><p>наука · экспертиза · традиция · гипотеза</p></article>
+        <article class="card" data-tone="sakura"><strong>12 вопросов</strong><p>до замены DEMO реальными правилами</p></article>
+      </div>
+
+      <div class="calm-grid">
+        <article class="section-card calm">
+          <h2>Чего бояться не нужно</h2>
+          <ul>
+            <li>Без диагнозов продукт не становится слабым: ежедневный выбор еды — конкретная задача.</li>
+            <li>Честная маркировка не обесценивает традицию, а сохраняет смысл и доверие.</li>
+            <li>Полезная персонализация возможна без «истинного типа»: через предпочтения, ограничения, бюджет, режим и доступность.</li>
+          </ul>
+        </article>
+        <article class="section-card alarm">
+          <h2>Что действительно опасно</h2>
+          <ul>
+            <li>Обещания «укрепить иммунитет», диагностировать тип или дать точный результат.</li>
+            <li>Смешение традиции, авторского мнения и научного знания в одном безымянном алгоритме.</li>
+            <li>Советы менять лекарства, поститься, принимать травы/минералы или откладывать помощь.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="view" id="concept" aria-labelledby="concept-title">
+      <header class="view-head">
+        <div class="view-title"><span class="eyebrow">Цельная модель</span><h2 id="concept-title">Контекст → объяснимые варианты → выбор человека</h2></div>
+        <div class="view-note">Главный продуктовый результат — не «идеальная еда», а более ясное и реалистичное решение сегодня.</div>
+      </header>
+
+      <div class="concept-flow" aria-label="Поток рекомендации LOOKFOOD">
+        <article class="flow-step"><b>01 / ЧЕЛОВЕК</b><strong>Контролирует профиль</strong><p>Предпочтения, ограничения, бюджет, режим, кухня и цели.</p></article>
+        <article class="flow-step"><b>02 / КОНТЕКСТ</b><strong>Что реально сейчас</strong><p>Время, сезон, ассортимент, расписание и добровольный check-in.</p></article>
+        <article class="flow-step"><b>03 / ПРАВИЛА</b><strong>Источник и версия</strong><p>Только reviewed/published; с исключениями и safety-флагами.</p></article>
+        <article class="flow-step"><b>04 / ВАРИАНТЫ</b><strong>Не один приказ</strong><p>2–3 решения, причины, уровень уверенности и замены.</p></article>
+        <article class="flow-step"><b>05 / ВЫБОР</b><strong>Человек решает</strong><p>Принять, заменить, изменить контекст, отказаться или сообщить ошибку.</p></article>
+      </div>
+
+      <div class="two-col">
+        <article class="section-card">
+          <h2>Рекомендованный intended use</h2>
+          <blockquote class="quote" id="intended-use">LOOKFOOD — wellness- и food-literacy сервис для планирования повседневного питания. Он не диагностирует, не лечит, не предотвращает заболевания, не изменяет назначенное лечение и не обещает точный результат.</blockquote>
+          <button class="action" id="copy-intended" type="button">Копировать формулировку</button>
+        </article>
+        <article class="section-card">
+          <h2>Четыре слоя знания</h2>
+          <div class="layer-list">
+            <div class="layer"><span class="layer-index">1</span><strong>Общая доказательная рекомендация</strong><span>можно советовать</span></div>
+            <div class="layer"><span class="layer-index">2</span><strong>Проверенное экспертное правило</strong><span>после ревью</span></div>
+            <div class="layer"><span class="layer-index">3</span><strong>Традиционный взгляд</strong><span>культурная справка</span></div>
+            <div class="layer"><span class="layer-index">4</span><strong>Гипотеза / опасный claim</strong><span>исследовать / блокировать</span></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="three-col" style="margin-top:18px">
+        <article class="section-card"><h3>Правило знает границы</h3><p>Условия, источник, версия, исключения, противопоказания, альтернативы, владелец и дата ревью.</p></article>
+        <article class="section-card"><h3>Интерфейс объясняет</h3><p>Что учтено, почему показано, насколько уверены и в каких случаях совет не подходит.</p></article>
+        <article class="section-card"><h3>Человек сохраняет власть</h3><p>Раздельное согласие, редактирование, отказ, экспорт и удаление данных без наказания.</p></article>
+      </div>
+    </section>
+
+    <section class="view" id="risks" aria-labelledby="risks-title">
+      <header class="view-head">
+        <div class="view-title"><span class="eyebrow">Страхи и реальные риски</span><h2 id="risks-title">Не всё спорное опасно. Не всё красивое безопасно.</h2></div>
+        <div class="view-note">Фильтр показывает, где нужен продуктовый ответ, а где требуется жёсткая блокировка.</div>
+      </header>
+
+      <div class="risk-toolbar" aria-label="Фильтр рисков">
+        <button class="filter active" data-risk="all">Все</button>
+        <button class="filter" data-risk="critical">Критические</button>
+        <button class="filter" data-risk="high">Высокие</button>
+        <button class="filter" data-risk="medium">Средние</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Риск</th><th>Уровень</th><th>Что может пойти не так</th><th>Решение</th></tr></thead>
+          <tbody id="risk-body">
+            <tr data-level="critical"><td>Персональный verdict в интерфейсе</td><td><span class="pill stop">критический</span></td><td>Фразы «вам подходит», точность и псевдоизмерение создают medical claim, даже если рядом стоит DEMO.</td><td>Нейтральный headline; literal inputs, источник и uncertainty рядом с каждым вариантом.</td></tr>
+            <tr data-level="critical"><td>Лекарства и лечение</td><td><span class="pill stop">критический</span></td><td>Календарь, пост или типология провоцируют пропуск дозы, отсрочку операции или врача.</td><td>Жёсткий safety gate; календарь технически не имеет доступа к лекарственным сценариям.</td></tr>
+            <tr data-level="critical"><td>Диагностика типа / nyepa</td><td><span class="pill stop">критический</span></td><td>Культурная модель выглядит как валидированный медицинский диагноз.</td><td>Не использовать как health logic; только атрибутированная историческая справка.</td></tr>
+            <tr data-level="critical"><td>Точный результат и профилактика</td><td><span class="pill stop">критический</span></td><td>Продукт становится медицинским по обещанию без доказательств и регуляторного маршрута.</td><td>Убрать claim; медицинский intended use — только отдельным треком.</td></tr>
+            <tr data-level="high"><td>Иммунитет, detox, balance</td><td><span class="pill stop">высокий</span></td><td>Метафора превращается в псевдоклинический эффект и ложную уверенность.</td><td>Говорить о разнообразном рационе и повседневных привычках; без boost и score.</td></tr>
+            <tr data-level="high"><td>Травы и минералы</td><td><span class="pill stop">высокий</span></td><td>Состав, взаимодействия и тяжёлые металлы способны причинить прямой вред.</td><td>Не рекомендовать в wellness-продукте; отдельная клиническая оценка конкретного продукта.</td></tr>
+            <tr data-level="high"><td>Смешение слоёв знания</td><td><span class="pill stop">высокий</span></td><td>UNESCO, институт или традиция воспринимаются как знак эффективности.</td><td>Раздельные evidence labels, provenance, версия и независимый reviewer.</td></tr>
+            <tr data-level="high"><td>Чувствительные данные</td><td><span class="pill stop">высокий</span></td><td>Точная геолокация и health-профиль собираются без ясной необходимости.</td><td>Минимизация, ручной город, раздельное согласие, срок хранения, экспорт и удаление.</td></tr>
+            <tr data-level="medium"><td>Невоспроизводимые правила</td><td><span class="pill go">средний</span></td><td>Два редактора или две версии приложения дают разные ответы.</td><td>20–50 примеров, формальные приоритеты, конфликтные тесты и versioning.</td></tr>
+            <tr data-level="medium"><td>Культурное присвоение</td><td><span class="pill go">средний</span></td><td>Тханки, мандалы и «мистический Тибет» превращаются в декор.</td><td>Cultural review, provenance, права, консультация и benefit sharing.</td></tr>
+            <tr data-level="medium"><td>Скрытая коммерция</td><td><span class="pill go">средний</span></td><td>Платное блюдо выглядит как «лучшее для организма».</td><td>Маркировать рекламу; запретить скрытый pay-to-rank по чувствительному профилю.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="view" id="tradition" aria-labelledby="tradition-title">
+      <header class="view-head">
+        <div class="view-title"><span class="eyebrow">Sowa Rigpa и календарь</span><h2 id="tradition-title">Сохранить смысл. Не имитировать медицинский авторитет.</h2></div>
+        <div class="view-note">Sowa Rigpa — самостоятельная тибетоязычная учёная традиция, а не разновидность TCM; её история имеет несколько уровней уверенности.</div>
+      </header>
+
+      <div class="boundary-grid">
+        <article class="section-card boundary-card use">
+          <h2>Можно использовать</h2>
+          <ul>
+            <li>Вопросы о ритме, сезоне, среде, питании и реальной жизни человека.</li>
+            <li>Этику заботы, осторожности, контекстности и ограниченности универсальных советов.</li>
+            <li>Исторический рассказ, который различает предание, институциональную версию, академическую реконструкцию и политическую интерпретацию.</li>
+            <li>Метки «традиционный взгляд / научные данные / продуктовая гипотеза».</li>
+          </ul>
+        </article>
+        <article class="section-card boundary-card caveat">
+          <h2>Только с оговоркой</h2>
+          <ul>
+            <li>Институциональное признание — факт существования, а не доказательство эффективности.</li>
+            <li>Клинический сигнал — только для конкретного продукта, показания и исхода.</li>
+            <li>UNESCO — только точный объект и программа.</li>
+            <li>Календарные символы — только с названной школой, источником и формулой.</li>
+          </ul>
+        </article>
+        <article class="section-card boundary-card no">
+          <h2>Нельзя переносить</h2>
+          <ul>
+            <li>`nyepa`, элементы, пульс, язык, мочу и «баланс» как биомаркеры.</li>
+            <li>Диагностику, лечение, immune/detox/anti-age claims.</li>
+            <li>Травы, минералы, precious pills и изменение лекарств.</li>
+            <li>Тханки, мандалы, монастырскую экзотику и TCM-символы как упаковку.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="two-col" style="margin-top:18px">
+        <article class="section-card">
+          <h2>Честная роль Sowa Rigpa</h2>
+          <blockquote class="quote">Один из культурно-философских собеседников продукта: помогает задавать вопросы о питании, режиме, сезоне, среде и внимании к человеку. Не диагностический движок и не доказательная основа медицинских рекомендаций.</blockquote>
+        </article>
+        <article class="section-card">
+          <h2>Безопасный календарный MVP</h2>
+          <ul>
+            <li>Дата, праздник, история, тибетский день, школа и источник.</li>
+            <li>Добровольные духовные практики и нейтральные тематические рецепты.</li>
+            <li>Никаких «яд/нектар», опасных часов, обязательного поста и управления лекарствами.</li>
+            <li>Техническое отделение календаря от health logic.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="view" id="china" aria-labelledby="china-title">
+      <header class="view-head">
+        <div class="view-title"><span class="eyebrow">Отдельный культурный слой</span><h2 id="china-title">Yin–yang, wu xing и 24 срока — не один алгоритм</h2></div>
+        <div class="view-note">Китайская коррелятивная философия исторически контактировала с тибетскими традициями, но не является Sowa Rigpa и не превращается в physiology engine.</div>
+      </header>
+
+      <div class="concept-flow" aria-label="Пять различаемых слоёв китайской сезонной модели">
+        <article class="flow-step"><b>01 / YIN–YANG</b><strong>Отношение полюсов</strong><p>Контекст и взаимопревращение, а не два фиксированных типа человека.</p></article>
+        <article class="flow-step"><b>02 / WU XING</b><strong>Пять фаз</strong><p>Дерево, Огонь, Земля, Металл, Вода — коррелятивная система, не нутриенты.</p></article>
+        <article class="flow-step"><b>03 / ВКУСЫ</b><strong>Пять категорий</strong><p>Кислое, горькое, сладкое, острое и солёное — не лечение органов.</p></article>
+        <article class="flow-step"><b>04 / КЛИМАТ</b><strong>Качества среды</strong><p>Ветер, жара, влажность, сухость и холод не равны диагнозу пользователя.</p></article>
+        <article class="flow-step"><b>05 / JIEQI</b><strong>24 солнечных срока</strong><p>Астрономическая и культурная сетка, не 24 медицинских состояния.</p></article>
+      </div>
+
+      <div class="boundary-grid">
+        <article class="section-card boundary-card use"><h2>Можно</h2><ul><li>Культурная карточка с точным названием системы, термином, источником и переводом.</li><li>Сезонный ассортимент, цена и рецепты для выбранного региона.</li><li>Вкусовое разнообразие как мягкий повод замечать рацион.</li></ul></article>
+        <article class="section-card boundary-card caveat"><h2>Нужно доказать</h2><ul><li>Как автор связывает 4 сезона, 5 фаз и 24 срока.</li><li>Границы «долгого лета» / <code>changxia</code>.</li><li>Как схема адаптируется к Москве, тропикам и Южному полушарию.</li></ul></article>
+        <article class="section-card boundary-card no"><h2>Нельзя</h2><ul><li>Автоматически определять «жар, холод, влагу и сухость» как состояние организма.</li><li>Обещать, что вкус лечит орган или срок определяет потребности тела.</li><li>Смешивать TCM, Sowa Rigpa и авторский синтез под общей меткой «древняя наука».</li></ul></article>
+      </div>
+    </section>
+
+    <section class="view" id="roadmap" aria-labelledby="roadmap-title">
+      <header class="view-head">
+        <div class="view-title"><span class="eyebrow">Маршрут</span><h2 id="roadmap-title">Сначала доказать правила. Потом масштабировать интерфейс.</h2></div>
+        <div class="view-note">Рабочий прототип уже есть, но его рекомендации остаются DEMO до прохождения ворот.</div>
+      </header>
+
+      <div class="roadmap">
+        <article class="gate"><span class="gate-code">СЕЙЧАС / G0</span><strong>Определить обещание</strong><p>Утвердить intended use и claims blacklist; назвать владельцев слоёв, источники, red flags, review и отзыв правил.</p><span class="pill stop gate-state">не закрыто</span></article>
+        <article class="gate"><span class="gate-code">G1</span><strong>Описать метод</strong><p>Разделить Sowa Rigpa, китайскую традицию, нутрициологию и авторский синтез; формализовать 20–50 сценариев и конфликты.</p><span class="pill stop gate-state">не закрыто</span></article>
+        <article class="gate"><span class="gate-code">G2</span><strong>Создать реестр правил</strong><p>Источник, версия, исключения, reviewer, safety-флаги, статусы draft/reviewed/published/rejected.</p><span class="pill stop gate-state">не закрыто</span></article>
+        <article class="gate"><span class="gate-code">G3</span><strong>Заменить DEMO</strong><p>Внести только published-правила; проверить content, privacy, accessibility и red flags.</p><span class="pill stop gate-state">зависит от G2</span></article>
+        <article class="gate"><span class="gate-code">G4</span><strong>Пользовательский тест</strong><p>10–15 человек: понимание, тревожность, качество выбора, отказ, замена и удаление данных.</p><span class="pill stop gate-state">позже</span></article>
+        <article class="gate"><span class="gate-code">G5</span><strong>Ограниченный пилот</strong><p>Без health claims; метрики выбора, понимания и доверия, а не «следования прогнозу».</p><span class="pill stop gate-state">позже</span></article>
+        <article class="gate"><span class="gate-code">ОТДЕЛЬНО</span><strong>Медицинский трек</strong><p>Только при отдельном intended use: клиническая валидация, регуляторный маршрут, QMS и monitoring.</p><span class="pill stop gate-state">не смешивать</span></article>
+      </div>
+
+      <div class="summary-grid">
+        <article class="card" data-tone="leaf"><strong>Есть</strong><p>прототип, prompt pack, карта интервью, исследования, evidence map</p></article>
+        <article class="card" data-tone="sun"><strong>Не есть</strong><p>валидированный движок рекомендаций и подтверждённый health-продукт</p></article>
+        <article class="card" data-tone="water"><strong>Главный артефакт</strong><p>реестр воспроизводимых expert-reviewed правил</p></article>
+        <article class="card" data-tone="sakura"><strong>Главный выбор</strong><p>wellness-only или отдельный долгий medical track</p></article>
+      </div>
+    </section>
+
+    <section class="view" id="questions" aria-labelledby="questions-title">
+      <header class="view-head">
+        <div class="view-title"><span class="eyebrow">Рабочий протокол</span><h2 id="questions-title">Gate 0: зафиксировать решения автора</h2></div>
+        <div class="view-note">Заполнение фиксирует позицию, но не валидирует метод. Статус «подтверждено» требует источника, примера, профильного review и продуктового решения.</div>
+      </header>
+      <div class="gate0-shell">
+        <div class="gate0-dashboard">
+          <div class="gate0-score"><strong id="gate0-score">0 из 12 разобрано</strong><span id="gate0-confirmed">0 подтверждено · Gate 0 не закрыт</span></div>
+          <div><div class="gate0-progress" aria-label="Прогресс интервью"><i id="gate0-progress"></i></div><div class="gate0-note">Данные сохраняются только в этом браузере и никуда не отправляются.</div></div>
+          <div class="gate0-actions">
+            <button class="action primary" id="save-gate0" type="button">Сохранить локально</button>
+            <button class="action" id="export-gate0" type="button">Экспорт .md</button>
+            <button class="action" id="copy-gate0" type="button">Копировать сводку</button>
+          </div>
+        </div>
+        <div class="gate0-criteria" aria-label="Критерии закрытия Gate 0">
+          <div class="criterion"><b>01 · Promise</b>Intended use и claims blacklist</div>
+          <div class="criterion"><b>02 · Owners</b>Владельцы всех слоёв знания</div>
+          <div class="criterion"><b>03 · Sources</b>Источники привязаны к правилам</div>
+          <div class="criterion"><b>04 · Safety</b>Конфликты и red flags описаны</div>
+          <div class="criterion"><b>05 · Governance</b>Review, версия и отзыв правила</div>
+        </div>
+        <div class="question-list" id="question-list"></div>
+        <div class="gate0-message" id="gate0-message" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="view" id="sources" aria-labelledby="sources-title">
+      <header class="view-head">
+        <div class="view-title"><span class="eyebrow">Контекст и доказательства</span><h2 id="sources-title">Все ключевые материалы в одном месте</h2></div>
+        <div class="view-note">HTML — точка входа. Markdown-отчёты сохраняют подробные аргументы, ограничения и ссылки.</div>
+      </header>
+
+      <div class="artifact-grid">
+        <a class="artifact" href="../_AGENTS/LOOKFOOD_FINAL_SYNTHESIS.md"><small>Итог</small><strong>Финальная выжимка</strong><span>Концепция, риски, вопросы и маршрут.</span></a>
+        <a class="artifact" href="../_AGENTS/LIFE_PHILOSOPHY_RESEARCH.md"><small>Исследование 1</small><strong>Философия и claims</strong><span>Digital humanism, иммунитет, позиционирование и визуальный язык.</span></a>
+        <a class="artifact" href="../_AGENTS/TIBETAN_DAY_RESEARCH.md"><small>Исследование 2</small><strong>Тибетский календарь</strong><span>Дата 18.07.2026, источники, расхождения и safety.</span></a>
+        <a class="artifact" href="../_AGENTS/SOWA_RIGPA_CHINA_DEEP_RESEARCH.md"><small>Исследование 3</small><strong>Sowa Rigpa и китайский контекст</strong><span>История, TCM, evidence, safety и культурные границы.</span></a>
+        <a class="artifact" href="../_AGENTS/SOWA_RIGPA_HISTORY_RED_TEAM.md"><small>Исследование 4</small><strong>Исторический red-team</strong><span>14 уточнений: предание, академическая реконструкция, институты и UNESCO.</span></a>
+        <a class="artifact" href="../_AGENTS/LOOKFOOD_PRELAUNCH_CLAIMS_AUDIT.md"><small>Исследование 5</small><strong>Предзапусковый claims-аудит</strong><span>P0/P1-блокеры, безопасный DEMO и реестр обещаний.</span></a>
+        <a class="artifact" href="../_AGENTS/TRADITIONAL_MEDICINE_DIGITAL_PRODUCT_PRECEDENTS.md"><small>Исследование 6</small><strong>Мировые продуктовые прецеденты</strong><span>13 кейсов: traction, evidence, UX и safety-уроки.</span></a>
+        <a class="artifact" href="../_AGENTS/WU_XING_SEASONAL_PHILOSOPHY_RESEARCH.md"><small>Исследование 7</small><strong>Китайская сезонная модель</strong><span>Yin–yang, wu xing, вкусы, климат и 24 солнечных срока.</span></a>
+        <a class="artifact" href="../_AGENTS/CHINESE_SEASONAL_PHILOSOPHY_ATLAS.html"><small>Интерактив</small><strong>Китайский сезонный атлас</strong><span>Самостоятельная визуальная карта связей и границ.</span></a>
+        <a class="artifact" href="lookfood-evidence-map.html"><small>Интерактив</small><strong>Карта доверия</strong><span>Тезисы «оставить / переписать / убрать».</span></a>
+        <a class="artifact" href="../_AGENTS/LOOKFOOD_GATE_0_INTERVIEW.md"><small>Рабочий документ</small><strong>Протокол Gate 0</strong><span>12 вопросов, статусы и критерии закрытия.</span></a>
+        <a class="artifact" href="../_AGENTS/LOOKFOOD_FEEDBACK_LAYER.md"><small>Рабочий инструмент</small><strong>Слой обсуждения</strong><span>Комментарии, экранные пометки, голос и границы локального прототипа.</span></a>
+        <a class="artifact" href="../README.md"><small>Прототип</small><strong>Текущее состояние приложения</strong><span>React/Vite, шесть разделов, данные пока DEMO.</span></a>
+        <a class="artifact" href="lookfood-simple-presentation.mp4"><small>Видео</small><strong>Простая презентация</strong><span>32 секунды, 1920×1080.</span></a>
+      </div>
+
+      <div class="source-group">
+        <h3>Опорные внешние источники</h3>
+        <div class="source-grid">
+          <a class="source" href="https://www.who.int/news-room/fact-sheets/detail/healthy-diet" target="_blank" rel="noreferrer"><small>WHO</small><strong>Healthy diet</strong><span>Достаточность, баланс, умеренность, разнообразие и безопасность.</span></a>
+          <a class="source" href="https://www.who.int/news-room/questions-and-answers/item/traditional-medicine" target="_blank" rel="noreferrer"><small>WHO</small><strong>Traditional medicine</strong><span>Evidence, безопасность, качество и регулирование.</span></a>
+          <a class="source" href="https://ich.unesco.org/en/Decisions/14.COM/10.b.14" target="_blank" rel="noreferrer"><small>UNESCO</small><strong>Sowa Rigpa decision</strong><span>Индийская номинация 2019 года была returned/referred.</span></a>
+          <a class="source" href="https://www.unesco.org/en/memory-world/four-treatises-tibetan-medicine" target="_blank" rel="noreferrer"><small>UNESCO</small><strong>Four Treatises</strong><span>Документальное наследие, не клиническая оценка.</span></a>
+          <a class="source" href="https://mentseekhang.org/official-holiday/" target="_blank" rel="noreferrer"><small>Men-Tsee-Khang</small><strong>Calendar 2026</strong><span>Подтверждение даты Чукхор Дучен 18 июля 2026.</span></a>
+          <a class="source" href="https://www.fda.gov/drugs/information-consumers-and-patients-drugs/think-it-through-managing-benefits-and-risks-medicines" target="_blank" rel="noreferrer"><small>FDA</small><strong>Medicine safety</strong><span>Схему лекарств меняют по инструкции и с профессионалом.</span></a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <span>Исследовательский синтез · не медицинское и не юридическое заключение</span>
+      <span>Главная граница: традиция объясняется — медицинские решения проверяются отдельно</span>
+    </footer>
+  </main>
+
+  <canvas class="feedback-canvas" id="feedback-canvas" aria-hidden="true"></canvas>
+
+  <button class="feedback-dock" id="feedback-dock" type="button" aria-controls="feedback-panel" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 20 4.2-1 10.9-10.9a2.3 2.3 0 0 0-3.2-3.2L5 15.8 4 20Z"/><path d="m14.5 6.5 3 3"/></svg>
+    Разметить
+    <span class="feedback-count" id="feedback-count">0</span>
+  </button>
+
+  <aside class="feedback-panel" id="feedback-panel" aria-label="Экранная разметка" aria-hidden="true" inert>
+    <header class="feedback-head">
+      <div><span class="eyebrow">Локальная калька</span><h2>Экранная разметка</h2><p>Метки, рисунки и голос привязываются к текущему разделу.</p></div>
+      <button class="feedback-close" id="feedback-close" type="button" aria-label="Закрыть слой обсуждения">×</button>
+    </header>
+    <nav class="feedback-tabs" aria-label="Режим обсуждения">
+      <button class="feedback-tab active" type="button" data-feedback-pane="new">Новая заметка</button>
+      <button class="feedback-tab" type="button" data-feedback-pane="feed">Лента <span id="feedback-feed-count">0</span></button>
+      <button class="feedback-tab" type="button" data-feedback-pane="draw">Рисовать</button>
+    </nav>
+    <div class="feedback-content">
+      <section class="feedback-pane active" id="feedback-pane-new">
+        <label class="feedback-field">Ваше имя
+          <input id="feedback-author" type="text" maxlength="60" placeholder="Например, Анна">
+        </label>
+        <label class="feedback-field">Тип заметки
+          <select id="feedback-type">
+            <option value="comment">Комментарий</option>
+            <option value="question">Вопрос</option>
+            <option value="idea">Идея</option>
+            <option value="risk">Риск</option>
+          </select>
+        </label>
+        <label class="feedback-field">Текст
+          <textarea id="feedback-text" maxlength="1800" placeholder="Что здесь понятно, спорно или требует решения?"></textarea>
+        </label>
+        <div class="feedback-target">
+          <div><strong id="feedback-target-title">Раздел: Вывод</strong><span id="feedback-target-detail">Без точной метки на экране</span></div>
+          <button class="feedback-button" id="feedback-pin" type="button">Поставить метку</button>
+        </div>
+        <div class="feedback-voice" id="feedback-voice-box">
+          <div class="feedback-voice-row"><span class="record-dot" aria-hidden="true"></span><button class="feedback-button" id="feedback-record" type="button">Записать голос</button><span id="feedback-record-time"></span></div>
+          <small>Микрофон включится только после нажатия. Запись останется в этом браузере и попадёт в экспортный пакет.</small>
+          <div id="feedback-voice-preview"></div>
+        </div>
+        <div class="feedback-actions">
+          <button class="feedback-button primary" id="feedback-save" type="button">Сохранить заметку</button>
+          <button class="feedback-button" id="feedback-reset-draft" type="button">Очистить черновик</button>
+        </div>
+        <div class="feedback-message" id="feedback-message" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="feedback-pane" id="feedback-pane-feed">
+        <div class="feedback-feed" id="feedback-feed"></div>
+      </section>
+
+      <section class="feedback-pane" id="feedback-pane-draw">
+        <div class="tool-grid" aria-label="Инструменты рисования">
+          <button class="draw-tool" type="button" data-draw-tool="pen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 20 4-1 11-11-3-3L5 16l-1 4Z"/></svg><span>Карандаш</span></button>
+          <button class="draw-tool" type="button" data-draw-tool="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg><span>Круг</span></button>
+          <button class="draw-tool" type="button" data-draw-tool="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19 19 5M11 5h8v8"/></svg><span>Стрелка</span></button>
+          <button class="draw-tool" type="button" data-draw-tool="eraser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 19-3-3L14 6l4 4-9 9H7Z"/><path d="M12 19h8"/></svg><span>Ластик</span></button>
+        </div>
+        <div class="color-row" aria-label="Цвет пометки">
+          <button class="draw-color active" type="button" data-draw-color="#ffd36a" style="--color:#ffd36a" aria-label="Жёлтый"></button>
+          <button class="draw-color" type="button" data-draw-color="#eca7b7" style="--color:#eca7b7" aria-label="Розовый"></button>
+          <button class="draw-color" type="button" data-draw-color="#91d2c7" style="--color:#91d2c7" aria-label="Бирюзовый"></button>
+          <button class="draw-color" type="button" data-draw-color="#e17a68" style="--color:#e17a68" aria-label="Коралловый"></button>
+        </div>
+        <p class="gate0-note">Выберите инструмент, затем рисуйте поверх страницы. Пометки сохраняются отдельно для каждой вкладки.</p>
+        <div class="feedback-actions" style="margin-top:14px">
+          <button class="feedback-button" id="feedback-undo" type="button">Отменить последнюю</button>
+          <button class="feedback-button danger" id="feedback-clear-draw" type="button">Очистить вкладку</button>
+          <button class="feedback-button primary" id="feedback-done-draw" type="button">Готово</button>
+        </div>
+      </section>
+    </div>
+    <footer class="feedback-foot">
+      <small>Калька хранится в этом браузере. Общие текстовые записи — в кнопке «Заметки» внизу.</small>
+      <button class="feedback-button" id="feedback-export" type="button">Экспорт .json</button>
+    </footer>
+  </aside>
+
+  <script>
+    const navButtons = [...document.querySelectorAll('[data-view]')];
+    const views = [...document.querySelectorAll('.view')];
+
+    function showView(id, updateHash = true) {
+      const target = document.getElementById(id) ? id : 'overview';
+      navButtons.forEach(button => button.classList.toggle('active', button.dataset.view === target));
+      views.forEach(view => view.classList.toggle('active', view.id === target));
+      if (updateHash) history.replaceState(null, '', `#${target}`);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (typeof refreshFeedbackForView === 'function') refreshFeedbackForView();
+    }
+
+    navButtons.forEach(button => button.addEventListener('click', () => showView(button.dataset.view)));
+    document.querySelectorAll('[data-jump]').forEach(button => button.addEventListener('click', () => showView(button.dataset.jump)));
+    window.addEventListener('hashchange', () => showView(location.hash.slice(1), false));
+
+    document.querySelectorAll('[data-risk]').forEach(button => button.addEventListener('click', () => {
+      document.querySelectorAll('[data-risk]').forEach(item => item.classList.remove('active'));
+      button.classList.add('active');
+      const level = button.dataset.risk;
+      document.querySelectorAll('#risk-body tr').forEach(row => row.classList.toggle('hidden', level !== 'all' && row.dataset.level !== level));
+    }));
+
+    document.getElementById('copy-intended').addEventListener('click', async event => {
+      const text = document.getElementById('intended-use').innerText;
+      try {
+        await navigator.clipboard.writeText(text);
+        event.currentTarget.textContent = 'Скопировано';
+      } catch {
+        event.currentTarget.textContent = 'Выделите текст вручную';
+      }
+      setTimeout(() => { event.currentTarget.textContent = 'Копировать формулировку'; }, 1800);
+    });
+
+    const gateQuestions = [
+      ['Каков точный intended use?', 'Wellness-навигация, образовательное медиа или медицинское решение? Какие действия приложение намеренно не поддерживает?'],
+      ['Из чего состоит методика?', 'Что относится к Sowa Rigpa, китайской традиции, современной нутрициологии и авторскому синтезу?'],
+      ['Где первоисточники?', 'Нужны издание, глава, оригинальный термин или цитата, перевод, версия и квалифицированный reviewer.'],
+      ['Как решаются конфликты?', 'Что происходит, если ограничения, доступность, сезон, self-report и традиционная схема расходятся?'],
+      ['Используется ли типология?', 'Если есть nyepa, constitution или «дисбаланс», где данные о воспроизводимости и пользе?'],
+      ['Есть ли medical-сценарии?', 'Лекарства, травы, минералы, пост и процедуры исключаются из wellness-версии или уходят в отдельный трек?'],
+      ['Как устроены календарные слои?', 'Нужны школы и формулы, changxia, 4/5 сезонов, 24 срока, часовой пояс и географическая адаптация.'],
+      ['Что блокирует вариант?', 'Аллергии, беременность, РПП, заболевания, лекарства, симптомы, возраст и другие red flags.'],
+      ['Кто управляет правилом и данными?', 'Кто утверждает, версионирует и отзывает правило; что собирается, зачем, на какой срок и как удаляется?'],
+      ['Какой результат обещается?', 'Какие non-medical KPI выбраны и что точно не считается доказательством эффективности?'],
+      ['Кто представляет традиции?', 'Кто проверяет атрибуцию, терминологию, визуальный язык, согласие и benefit sharing?'],
+      ['Как продукт зарабатывает?', 'Может ли коммерческий интерес влиять на выдачу и как пользователь это увидит?']
+    ];
+    const gate0Key = 'lookfood_gate0_v1';
+
+    function readGate0() {
+      try { return JSON.parse(localStorage.getItem(gate0Key) || '{}'); }
+      catch { return {}; }
+    }
+
+    function renderGate0() {
+      const saved = readGate0();
+      const list = document.getElementById('question-list');
+      list.innerHTML = gateQuestions.map((question, index) => `
+        <article class="question-card" data-question="${index + 1}" data-status="${saved[index + 1]?.status || 'unanswered'}">
+          <div class="question-head">
+            <span class="question-number">${index + 1}</span>
+            <div><h3>${question[0]}</h3><p>${question[1]}</p></div>
+            <select class="question-status" aria-label="Статус вопроса ${index + 1}">
+              <option value="unanswered">не отвечено</option>
+              <option value="answered">есть ответ</option>
+              <option value="confirmed">подтверждено</option>
+              <option value="blocked">заблокировано</option>
+            </select>
+          </div>
+          <div class="question-fields">
+            <label>Ответ автора<textarea data-field="answer" placeholder="Зафиксируйте позицию и границы…"></textarea></label>
+            <label>Источник / пример<textarea data-field="evidence" placeholder="Глава, ссылка, кейс, версия…"></textarea></label>
+            <label>Решение / владелец<textarea data-field="decision" placeholder="Допустить, проверить, заблокировать…"></textarea></label>
+          </div>
+        </article>`).join('');
+
+      list.querySelectorAll('.question-card').forEach(card => {
+        const id = card.dataset.question;
+        const item = saved[id] || {};
+        card.querySelector('.question-status').value = item.status || 'unanswered';
+        card.querySelectorAll('[data-field]').forEach(field => { field.value = item[field.dataset.field] || ''; });
+      });
+      list.addEventListener('input', event => {
+        const card = event.target.closest('.question-card');
+        if (card && event.target.matches('.question-status')) card.dataset.status = event.target.value;
+        updateGate0Progress();
+      });
+      list.addEventListener('change', event => {
+        const card = event.target.closest('.question-card');
+        if (card && event.target.matches('.question-status')) card.dataset.status = event.target.value;
+        updateGate0Progress();
+      });
+      updateGate0Progress();
+    }
+
+    function collectGate0() {
+      const data = {};
+      document.querySelectorAll('.question-card').forEach(card => {
+        const item = { status: card.querySelector('.question-status').value };
+        card.querySelectorAll('[data-field]').forEach(field => { item[field.dataset.field] = field.value.trim(); });
+        data[card.dataset.question] = item;
+      });
+      return data;
+    }
+
+    function updateGate0Progress() {
+      const data = collectGate0();
+      const items = Object.values(data);
+      const reviewed = items.filter(item => item.status !== 'unanswered').length;
+      const confirmed = items.filter(item => item.status === 'confirmed').length;
+      document.getElementById('gate0-score').textContent = `${reviewed} из ${items.length} разобрано`;
+      document.getElementById('gate0-confirmed').textContent = `${confirmed} подтверждено · Gate 0 ${confirmed === items.length ? 'готов к решению' : 'не закрыт'}`;
+      document.getElementById('gate0-progress').style.width = `${(reviewed / items.length) * 100}%`;
+    }
+
+    function buildGate0Markdown() {
+      const data = collectGate0();
+      const labels = { unanswered: 'не отвечено', answered: 'есть ответ', confirmed: 'подтверждено', blocked: 'заблокировано' };
+      const lines = ['# LOOKFOOD — протокол Gate 0', '', `Экспорт: ${new Date().toLocaleString('ru-RU')}`, '', '> Заполнение фиксирует позицию, но не является валидацией метода.', ''];
+      gateQuestions.forEach((question, index) => {
+        const item = data[index + 1];
+        lines.push(`## ${index + 1}. ${question[0]}`, '', `**Статус:** ${labels[item.status]}`, '', `**Вопрос:** ${question[1]}`, '', `**Ответ автора:** ${item.answer || '—'}`, '', `**Источник / пример:** ${item.evidence || '—'}`, '', `**Решение / владелец:** ${item.decision || '—'}`, '');
+      });
+      return lines.join('\n');
+    }
+
+    function announceGate0(message) {
+      const node = document.getElementById('gate0-message');
+      node.textContent = message;
+      setTimeout(() => { if (node.textContent === message) node.textContent = ''; }, 2400);
+    }
+
+    document.getElementById('save-gate0').addEventListener('click', () => {
+      localStorage.setItem(gate0Key, JSON.stringify(collectGate0()));
+      announceGate0('Сохранено только в этом браузере.');
+    });
+    document.getElementById('export-gate0').addEventListener('click', () => {
+      localStorage.setItem(gate0Key, JSON.stringify(collectGate0()));
+      const blob = new Blob([buildGate0Markdown()], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `LOOKFOOD_GATE_0_${new Date().toISOString().slice(0, 10)}.md`;
+      link.hidden = true;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      announceGate0('Markdown-файл подготовлен.');
+    });
+    document.getElementById('copy-gate0').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(buildGate0Markdown()); announceGate0('Сводка скопирована.'); }
+      catch { announceGate0('Копирование недоступно — используйте экспорт .md.'); }
+    });
+
+    renderGate0();
+
+    const feedbackKey = 'lookfood_feedback_v1';
+    const feedbackViewNames = Object.fromEntries(navButtons.map(button => [button.dataset.view, button.textContent.trim()]));
+    const feedbackTypeNames = { comment: 'Комментарий', question: 'Вопрос', idea: 'Идея', risk: 'Риск' };
+    const feedbackCanvas = document.getElementById('feedback-canvas');
+    const feedbackContext = feedbackCanvas.getContext('2d');
+    const feedbackPanel = document.getElementById('feedback-panel');
+    let feedbackState = readFeedbackState();
+    let feedbackPane = 'new';
+    let feedbackTool = null;
+    let feedbackColor = '#ffd36a';
+    let feedbackAnchor = null;
+    let feedbackDraftStroke = null;
+    let feedbackDrawing = false;
+    let feedbackRecorder = null;
+    let feedbackRecordStream = null;
+    let feedbackRecordChunks = [];
+    let feedbackRecordTimer = null;
+    let feedbackRecordStarted = 0;
+    let feedbackPendingVoice = null;
+    let feedbackAudioUrls = [];
+    let feedbackHighlight = null;
+
+    function readFeedbackState() {
+      try {
+        const value = JSON.parse(localStorage.getItem(feedbackKey) || '{}');
+        return { author: value.author || '', comments: Array.isArray(value.comments) ? value.comments : [], drawings: value.drawings && typeof value.drawings === 'object' ? value.drawings : {} };
+      } catch {
+        return { author: '', comments: [], drawings: {} };
+      }
+    }
+
+    function saveFeedbackState() {
+      localStorage.setItem(feedbackKey, JSON.stringify(feedbackState));
+      updateFeedbackCounts();
+    }
+
+    function currentFeedbackView() {
+      return document.querySelector('.view.active')?.id || 'overview';
+    }
+
+    function updateFeedbackCounts() {
+      const count = feedbackState.comments.length;
+      document.getElementById('feedback-count').textContent = count;
+      document.getElementById('feedback-feed-count').textContent = count;
+    }
+
+    function setFeedbackOpen(open) {
+      feedbackPanel.classList.toggle('is-open', open);
+      feedbackPanel.setAttribute('aria-hidden', String(!open));
+      feedbackPanel.inert = !open;
+      document.getElementById('feedback-dock').setAttribute('aria-expanded', String(open));
+      if (open) {
+        updateFeedbackTarget();
+        renderFeedbackFeed();
+      } else if (feedbackTool === 'pin') {
+        setFeedbackTool(null);
+      }
+    }
+
+    function showFeedbackPane(id) {
+      feedbackPane = id;
+      document.querySelectorAll('[data-feedback-pane]').forEach(button => button.classList.toggle('active', button.dataset.feedbackPane === id));
+      document.querySelectorAll('.feedback-pane').forEach(pane => pane.classList.toggle('active', pane.id === `feedback-pane-${id}`));
+      if (id === 'feed') renderFeedbackFeed();
+    }
+
+    function announceFeedback(message, isError = false) {
+      const node = document.getElementById('feedback-message');
+      node.style.color = isError ? '#f09a87' : 'var(--leaf)';
+      node.textContent = message;
+      setTimeout(() => { if (node.textContent === message) node.textContent = ''; }, 3200);
+    }
+
+    function updateFeedbackTarget() {
+      const view = currentFeedbackView();
+      document.getElementById('feedback-target-title').textContent = `Раздел: ${feedbackViewNames[view] || view}`;
+      document.getElementById('feedback-target-detail').textContent = feedbackAnchor ? `Метка: ${Math.round(feedbackAnchor.x)} × ${Math.round(feedbackAnchor.y)}` : 'Без точной метки на экране';
+      document.getElementById('feedback-pin').textContent = feedbackTool === 'pin' ? 'Кликните по странице…' : feedbackAnchor ? 'Переставить' : 'Поставить метку';
+    }
+
+    function setFeedbackTool(tool) {
+      feedbackTool = tool;
+      document.body.classList.toggle('feedback-drawing', Boolean(tool));
+      feedbackCanvas.classList.toggle('is-active', Boolean(tool));
+      feedbackCanvas.classList.toggle('is-eraser', tool === 'eraser');
+      document.querySelectorAll('[data-draw-tool]').forEach(button => button.classList.toggle('active', button.dataset.drawTool === tool));
+      updateFeedbackTarget();
+    }
+
+    function feedbackPoint(event) {
+      return { x: event.clientX + window.scrollX, y: event.clientY + window.scrollY };
+    }
+
+    function resizeFeedbackCanvas() {
+      const ratio = Math.max(1, Math.min(window.devicePixelRatio || 1, 2));
+      feedbackCanvas.width = Math.round(window.innerWidth * ratio);
+      feedbackCanvas.height = Math.round(window.innerHeight * ratio);
+      feedbackContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+      redrawFeedback();
+    }
+
+    function drawFeedbackStroke(stroke) {
+      const points = stroke.points || [];
+      if (!points.length) return;
+      const project = point => ({ x: point.x - window.scrollX, y: point.y - window.scrollY });
+      feedbackContext.save();
+      feedbackContext.strokeStyle = stroke.color || '#ffd36a';
+      feedbackContext.lineWidth = 3;
+      feedbackContext.lineCap = 'round';
+      feedbackContext.lineJoin = 'round';
+      feedbackContext.shadowColor = 'rgba(0,0,0,.48)';
+      feedbackContext.shadowBlur = 4;
+      if (stroke.type === 'pen') {
+        feedbackContext.beginPath();
+        const start = project(points[0]);
+        feedbackContext.moveTo(start.x, start.y);
+        points.slice(1).forEach(point => { const p = project(point); feedbackContext.lineTo(p.x, p.y); });
+        feedbackContext.stroke();
+      } else if (stroke.type === 'circle' && points[1]) {
+        const a = project(points[0]);
+        const b = project(points[1]);
+        feedbackContext.beginPath();
+        feedbackContext.ellipse((a.x + b.x) / 2, (a.y + b.y) / 2, Math.max(2, Math.abs(b.x - a.x) / 2), Math.max(2, Math.abs(b.y - a.y) / 2), 0, 0, Math.PI * 2);
+        feedbackContext.stroke();
+      } else if (stroke.type === 'arrow' && points[1]) {
+        const a = project(points[0]);
+        const b = project(points[1]);
+        const angle = Math.atan2(b.y - a.y, b.x - a.x);
+        const size = 14;
+        feedbackContext.beginPath();
+        feedbackContext.moveTo(a.x, a.y);
+        feedbackContext.lineTo(b.x, b.y);
+        feedbackContext.lineTo(b.x - size * Math.cos(angle - Math.PI / 6), b.y - size * Math.sin(angle - Math.PI / 6));
+        feedbackContext.moveTo(b.x, b.y);
+        feedbackContext.lineTo(b.x - size * Math.cos(angle + Math.PI / 6), b.y - size * Math.sin(angle + Math.PI / 6));
+        feedbackContext.stroke();
+      }
+      feedbackContext.restore();
+    }
+
+    function redrawFeedback() {
+      feedbackContext.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      const view = currentFeedbackView();
+      (feedbackState.drawings[view] || []).forEach(drawFeedbackStroke);
+      if (feedbackDraftStroke) drawFeedbackStroke(feedbackDraftStroke);
+      feedbackState.comments.filter(comment => comment.view === view && comment.anchor).forEach((comment, index) => {
+        const x = comment.anchor.x - window.scrollX;
+        const y = comment.anchor.y - window.scrollY;
+        if (x < -30 || y < -30 || x > window.innerWidth + 30 || y > window.innerHeight + 30) return;
+        feedbackContext.save();
+        feedbackContext.beginPath();
+        feedbackContext.arc(x, y, feedbackHighlight === comment.id ? 17 : 13, 0, Math.PI * 2);
+        feedbackContext.fillStyle = feedbackHighlight === comment.id ? '#eca7b7' : '#ffd36a';
+        feedbackContext.fill();
+        feedbackContext.lineWidth = 3;
+        feedbackContext.strokeStyle = '#101412';
+        feedbackContext.stroke();
+        feedbackContext.fillStyle = '#101412';
+        feedbackContext.font = '800 11px Segoe UI';
+        feedbackContext.textAlign = 'center';
+        feedbackContext.textBaseline = 'middle';
+        feedbackContext.fillText(String(index + 1), x, y + .5);
+        feedbackContext.restore();
+      });
+    }
+
+    function eraseFeedbackAt(point) {
+      const view = currentFeedbackView();
+      const strokes = feedbackState.drawings[view] || [];
+      let bestIndex = -1;
+      let bestDistance = 34;
+      strokes.forEach((stroke, index) => {
+        (stroke.points || []).forEach(sample => {
+          const distance = Math.hypot(sample.x - point.x, sample.y - point.y);
+          if (distance < bestDistance) { bestDistance = distance; bestIndex = index; }
+        });
+      });
+      if (bestIndex >= 0) {
+        strokes.splice(bestIndex, 1);
+        saveFeedbackState();
+        redrawFeedback();
+      }
+    }
+
+    feedbackCanvas.addEventListener('pointerdown', event => {
+      if (!feedbackTool) return;
+      const point = feedbackPoint(event);
+      if (feedbackTool === 'pin') {
+        feedbackAnchor = point;
+        setFeedbackTool(null);
+        showFeedbackPane('new');
+        announceFeedback('Метка поставлена. Добавьте текст или голос.');
+        redrawFeedback();
+        return;
+      }
+      if (feedbackTool === 'eraser') {
+        eraseFeedbackAt(point);
+        return;
+      }
+      feedbackDrawing = true;
+      feedbackCanvas.setPointerCapture(event.pointerId);
+      feedbackDraftStroke = { id: crypto.randomUUID(), view: currentFeedbackView(), type: feedbackTool, color: feedbackColor, points: [point] };
+      if (feedbackTool !== 'pen') feedbackDraftStroke.points.push(point);
+      redrawFeedback();
+    });
+
+    feedbackCanvas.addEventListener('pointermove', event => {
+      if (!feedbackDrawing || !feedbackDraftStroke) return;
+      const point = feedbackPoint(event);
+      if (feedbackDraftStroke.type === 'pen') {
+        const previous = feedbackDraftStroke.points.at(-1);
+        if (Math.hypot(point.x - previous.x, point.y - previous.y) > 2.5) feedbackDraftStroke.points.push(point);
+      } else {
+        feedbackDraftStroke.points[1] = point;
+      }
+      redrawFeedback();
+    });
+
+    function finishFeedbackStroke(event) {
+      if (!feedbackDrawing || !feedbackDraftStroke) return;
+      feedbackDrawing = false;
+      if (feedbackCanvas.hasPointerCapture(event.pointerId)) feedbackCanvas.releasePointerCapture(event.pointerId);
+      const view = feedbackDraftStroke.view;
+      feedbackState.drawings[view] ||= [];
+      feedbackState.drawings[view].push(feedbackDraftStroke);
+      if (feedbackState.drawings[view].length > 200) feedbackState.drawings[view].shift();
+      feedbackDraftStroke = null;
+      saveFeedbackState();
+      redrawFeedback();
+    }
+
+    feedbackCanvas.addEventListener('pointerup', finishFeedbackStroke);
+    feedbackCanvas.addEventListener('pointercancel', finishFeedbackStroke);
+
+    function escapeFeedback(value) {
+      return String(value || '').replace(/[&<>'"]/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[character]));
+    }
+
+    async function renderFeedbackFeed() {
+      feedbackAudioUrls.forEach(url => URL.revokeObjectURL(url));
+      feedbackAudioUrls = [];
+      const feed = document.getElementById('feedback-feed');
+      const comments = [...feedbackState.comments].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      if (!comments.length) {
+        feed.innerHTML = '<div class="feedback-empty">Здесь появятся вопросы и комментарии команды.<br>Начните с конкретного места на странице.</div>';
+        return;
+      }
+      feed.innerHTML = comments.map(comment => `
+        <article class="feedback-note" data-comment-id="${comment.id}">
+          <div class="feedback-note-head"><span class="feedback-note-type">${feedbackTypeNames[comment.type] || 'Комментарий'}</span><time>${new Date(comment.createdAt).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</time></div>
+          <p>${escapeFeedback(comment.text || 'Голосовая заметка')}</p>
+          <div class="feedback-note-meta"><span>${escapeFeedback(comment.author || 'Аноним')}</span><span>·</span><span>${escapeFeedback(feedbackViewNames[comment.view] || comment.view)}</span>${comment.anchor ? '<span>· метка на экране</span>' : ''}</div>
+          ${comment.voiceId ? `<div data-feedback-audio="${comment.voiceId}"></div>` : ''}
+          <div class="feedback-note-actions"><button class="feedback-button" type="button" data-feedback-goto="${comment.id}">Показать</button><button class="feedback-button danger" type="button" data-feedback-delete="${comment.id}">Удалить</button></div>
+        </article>`).join('');
+      for (const holder of feed.querySelectorAll('[data-feedback-audio]')) {
+        const blob = await getFeedbackAudio(holder.dataset.feedbackAudio);
+        if (blob) {
+          const url = URL.createObjectURL(blob);
+          feedbackAudioUrls.push(url);
+          holder.innerHTML = `<audio controls preload="metadata" src="${url}"></audio>`;
+        }
+      }
+    }
+
+    function resetFeedbackDraft(removePendingVoice = true) {
+      document.getElementById('feedback-text').value = '';
+      document.getElementById('feedback-type').value = 'comment';
+      feedbackAnchor = null;
+      if (removePendingVoice && feedbackPendingVoice) deleteFeedbackAudio(feedbackPendingVoice).catch(() => {});
+      feedbackPendingVoice = null;
+      document.getElementById('feedback-voice-preview').innerHTML = '';
+      updateFeedbackTarget();
+      redrawFeedback();
+    }
+
+    async function openFeedbackDb() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open('lookfood_feedback_db', 1);
+        request.onupgradeneeded = () => { if (!request.result.objectStoreNames.contains('audio')) request.result.createObjectStore('audio'); };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function putFeedbackAudio(id, blob) {
+      const db = await openFeedbackDb();
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction('audio', 'readwrite');
+        transaction.objectStore('audio').put(blob, id);
+        transaction.oncomplete = () => { db.close(); resolve(); };
+        transaction.onerror = () => { db.close(); reject(transaction.error); };
+      });
+    }
+
+    async function getFeedbackAudio(id) {
+      const db = await openFeedbackDb();
+      return new Promise((resolve, reject) => {
+        const request = db.transaction('audio').objectStore('audio').get(id);
+        request.onsuccess = () => { db.close(); resolve(request.result || null); };
+        request.onerror = () => { db.close(); reject(request.error); };
+      });
+    }
+
+    async function deleteFeedbackAudio(id) {
+      const db = await openFeedbackDb();
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction('audio', 'readwrite');
+        transaction.objectStore('audio').delete(id);
+        transaction.oncomplete = () => { db.close(); resolve(); };
+        transaction.onerror = () => { db.close(); reject(transaction.error); };
+      });
+    }
+
+    function formatRecordTime(seconds) {
+      return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+    }
+
+    async function toggleFeedbackRecording() {
+      const button = document.getElementById('feedback-record');
+      const box = document.getElementById('feedback-voice-box');
+      if (feedbackRecorder?.state === 'recording') {
+        feedbackRecorder.stop();
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+        announceFeedback('Этот браузер не поддерживает запись. Оставьте текстовую заметку.', true);
+        return;
+      }
+      try {
+        feedbackRecordStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        feedbackRecordChunks = [];
+        const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : '';
+        feedbackRecorder = new MediaRecorder(feedbackRecordStream, mimeType ? { mimeType } : undefined);
+        feedbackRecorder.ondataavailable = event => { if (event.data.size) feedbackRecordChunks.push(event.data); };
+        feedbackRecorder.onstop = async () => {
+          clearInterval(feedbackRecordTimer);
+          feedbackRecordStream?.getTracks().forEach(track => track.stop());
+          box.classList.remove('is-recording');
+          button.textContent = 'Записать заново';
+          const blob = new Blob(feedbackRecordChunks, { type: feedbackRecorder.mimeType || 'audio/webm' });
+          feedbackPendingVoice = crypto.randomUUID();
+          await putFeedbackAudio(feedbackPendingVoice, blob);
+          const url = URL.createObjectURL(blob);
+          feedbackAudioUrls.push(url);
+          document.getElementById('feedback-voice-preview').innerHTML = `<audio controls src="${url}"></audio>`;
+          announceFeedback('Голосовая заметка сохранена локально.');
+        };
+        feedbackRecorder.start();
+        feedbackRecordStarted = Date.now();
+        box.classList.add('is-recording');
+        button.textContent = 'Остановить';
+        document.getElementById('feedback-record-time').textContent = '00:00';
+        feedbackRecordTimer = setInterval(() => {
+          document.getElementById('feedback-record-time').textContent = formatRecordTime(Math.floor((Date.now() - feedbackRecordStarted) / 1000));
+        }, 500);
+      } catch {
+        announceFeedback('Доступ к микрофону не получен. Можно продолжить текстом.', true);
+      }
+    }
+
+    async function blobToDataUrl(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function exportFeedbackPackage() {
+      const voiceIds = [...new Set(feedbackState.comments.map(comment => comment.voiceId).filter(Boolean))];
+      const voices = [];
+      for (const id of voiceIds) {
+        const blob = await getFeedbackAudio(id);
+        if (blob) voices.push({ id, type: blob.type, dataUrl: await blobToDataUrl(blob) });
+      }
+      const payload = { version: 1, exportedAt: new Date().toISOString(), page: location.pathname, comments: feedbackState.comments, drawings: feedbackState.drawings, voices };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `LOOKFOOD_FEEDBACK_${new Date().toISOString().slice(0, 10)}.json`;
+      link.hidden = true;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      announceFeedback('Пакет комментариев подготовлен.');
+    }
+
+    function refreshFeedbackForView() {
+      feedbackAnchor = null;
+      updateFeedbackTarget();
+      renderFeedbackFeed();
+      requestAnimationFrame(redrawFeedback);
+    }
+
+    document.getElementById('feedback-dock').addEventListener('click', () => setFeedbackOpen(!feedbackPanel.classList.contains('is-open')));
+    document.getElementById('feedback-close').addEventListener('click', () => setFeedbackOpen(false));
+    document.querySelectorAll('[data-feedback-pane]').forEach(button => button.addEventListener('click', () => showFeedbackPane(button.dataset.feedbackPane)));
+    document.getElementById('feedback-author').value = feedbackState.author;
+    document.getElementById('feedback-author').addEventListener('input', event => { feedbackState.author = event.target.value; saveFeedbackState(); });
+    document.getElementById('feedback-pin').addEventListener('click', () => setFeedbackTool('pin'));
+    document.getElementById('feedback-record').addEventListener('click', toggleFeedbackRecording);
+    document.getElementById('feedback-reset-draft').addEventListener('click', () => resetFeedbackDraft(true));
+    document.getElementById('feedback-save').addEventListener('click', () => {
+      const text = document.getElementById('feedback-text').value.trim();
+      if (!text && !feedbackPendingVoice) {
+        announceFeedback('Добавьте текст или голосовую заметку.', true);
+        return;
+      }
+      feedbackState.author = document.getElementById('feedback-author').value.trim();
+      feedbackState.comments.push({ id: crypto.randomUUID(), view: currentFeedbackView(), type: document.getElementById('feedback-type').value, text, author: feedbackState.author || 'Аноним', createdAt: new Date().toISOString(), anchor: feedbackAnchor, voiceId: feedbackPendingVoice });
+      saveFeedbackState();
+      resetFeedbackDraft(false);
+      renderFeedbackFeed();
+      announceFeedback('Заметка сохранена в слое обсуждения.');
+    });
+    document.querySelectorAll('[data-draw-tool]').forEach(button => button.addEventListener('click', () => setFeedbackTool(button.dataset.drawTool)));
+    document.querySelectorAll('[data-draw-color]').forEach(button => button.addEventListener('click', () => {
+      feedbackColor = button.dataset.drawColor;
+      document.querySelectorAll('[data-draw-color]').forEach(item => item.classList.toggle('active', item === button));
+    }));
+    document.getElementById('feedback-undo').addEventListener('click', () => {
+      const view = currentFeedbackView();
+      feedbackState.drawings[view]?.pop();
+      saveFeedbackState();
+      redrawFeedback();
+    });
+    document.getElementById('feedback-clear-draw').addEventListener('click', () => {
+      const button = document.getElementById('feedback-clear-draw');
+      if (button.dataset.confirmed !== 'true') {
+        button.dataset.confirmed = 'true';
+        button.textContent = 'Нажмите ещё раз';
+        setTimeout(() => { button.dataset.confirmed = ''; button.textContent = 'Очистить вкладку'; }, 6000);
+        return;
+      }
+      feedbackState.drawings[currentFeedbackView()] = [];
+      saveFeedbackState();
+      redrawFeedback();
+      button.dataset.confirmed = '';
+      button.textContent = 'Очистить вкладку';
+    });
+    document.getElementById('feedback-done-draw').addEventListener('click', () => setFeedbackTool(null));
+    document.getElementById('feedback-export').addEventListener('click', exportFeedbackPackage);
+    document.getElementById('feedback-feed').addEventListener('click', async event => {
+      const goto = event.target.closest('[data-feedback-goto]');
+      const remove = event.target.closest('[data-feedback-delete]');
+      if (goto) {
+        const comment = feedbackState.comments.find(item => item.id === goto.dataset.feedbackGoto);
+        if (!comment) return;
+        showView(comment.view);
+        feedbackHighlight = comment.id;
+        if (comment.anchor) window.scrollTo({ top: Math.max(0, comment.anchor.y - 180), behavior: 'smooth' });
+        redrawFeedback();
+        setTimeout(() => { feedbackHighlight = null; redrawFeedback(); }, 2200);
+      }
+      if (remove) {
+        const comment = feedbackState.comments.find(item => item.id === remove.dataset.feedbackDelete);
+        if (!comment) return;
+        if (remove.dataset.confirmed !== 'true') {
+          remove.dataset.confirmed = 'true';
+          remove.textContent = 'Подтвердить удаление';
+          setTimeout(() => { if (remove.isConnected) { remove.dataset.confirmed = ''; remove.textContent = 'Удалить'; } }, 6000);
+          return;
+        }
+        feedbackState.comments = feedbackState.comments.filter(item => item.id !== comment.id);
+        if (comment.voiceId) await deleteFeedbackAudio(comment.voiceId).catch(() => {});
+        saveFeedbackState();
+        renderFeedbackFeed();
+        redrawFeedback();
+      }
+    });
+    window.addEventListener('resize', resizeFeedbackCanvas);
+    window.addEventListener('scroll', redrawFeedback, { passive: true });
+    updateFeedbackCounts();
+    updateFeedbackTarget();
+    renderFeedbackFeed();
+    resizeFeedbackCanvas();
+
+    showView(location.hash.slice(1) || 'overview', false);
+  </script>
+</body>
+</html>

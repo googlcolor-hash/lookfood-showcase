@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Исследовательский атлас китайских моделей сезонности: инь–ян, у-син, пять вкусов, климатические качества и 24 солнечных срока.">
+  <title>Пять фаз года — исследовательский атлас LOOKFOOD</title>
+  <link rel="stylesheet" href="../outputs/lookfood-site-shell.css">
+  <script src="../outputs/lookfood-site-shell.js" defer></script>
+  <style>
+    :root {
+      --ink:#090d0b; --ink-2:#101411; --panel:#151a16; --panel-2:#1b211c;
+      --rice:#f1ebdd; --muted:#a7ada4; --line:rgba(241,235,221,.13);
+      --wood:#6f9a72; --fire:#d45c47; --earth:#c89a58; --metal:#d7d1c5; --water:#3f687e;
+      --focus:#f0c56a; --caution:#e27a68; --ok:#8eb594;
+      --ui:"Segoe UI Variable","Segoe UI",Arial,sans-serif;
+      --serif:"Noto Serif","Noto Serif SC","Songti SC",Georgia,serif;
+      --ease:cubic-bezier(.32,.72,0,1);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;background:var(--ink)}
+    body{margin:0;color:var(--rice);font-family:var(--ui);background:
+      radial-gradient(70rem 45rem at 78% 8%,rgba(63,104,126,.17),transparent 62%),
+      radial-gradient(55rem 45rem at 12% 44%,rgba(111,154,114,.08),transparent 65%),
+      linear-gradient(145deg,var(--ink),var(--ink-2) 55%,#0b0e0c);min-height:100vh}
+    body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.07'/%3E%3C/svg%3E")}
+    a{color:inherit} button{font:inherit}
+    .shell{width:min(1760px,calc(100% - 48px));margin:auto;position:relative}
+    .topbar{position:sticky;top:16px;z-index:20;margin:16px auto 0;padding:10px 12px 10px 18px;display:flex;align-items:center;gap:20px;border:1px solid var(--line);background:rgba(13,17,14,.78);backdrop-filter:blur(18px);border-radius:16px;box-shadow:0 16px 50px rgba(0,0,0,.25)}
+    .brand{display:flex;align-items:center;gap:11px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
+    .brand-mark{width:28px;height:28px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;color:var(--focus);font-family:var(--serif)}
+    nav{margin-left:auto;display:flex;gap:4px;align-items:center}
+    nav a,.source-jump{padding:9px 13px;text-decoration:none;color:var(--muted);font-size:13px;border-radius:9px;transition:.2s}
+    nav a:hover,nav a:focus-visible,.source-jump:hover{color:var(--rice);background:rgba(255,255,255,.06)}
+    .source-jump{border:1px solid var(--line);color:var(--rice)}
+    :focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+
+    .hero{min-height:calc(100vh - 104px);padding:44px 0 38px;display:grid;grid-template-columns:minmax(430px,.85fr) minmax(650px,1.15fr);gap:44px;align-items:center}
+    .eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--focus);display:flex;align-items:center;gap:12px}
+    .eyebrow::before{content:"";width:36px;height:1px;background:currentColor}
+    h1{font-family:var(--serif);font-weight:500;font-size:clamp(52px,5.5vw,94px);letter-spacing:-.055em;line-height:.94;margin:22px 0 24px;max-width:780px}
+    h1 em{font-style:normal;color:var(--muted)}
+    .lead{font-family:var(--serif);font-size:clamp(19px,1.4vw,25px);line-height:1.48;color:#d7d5cb;max-width:720px;margin:0 0 26px}
+    .thesis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:26px 0}
+    .lens{padding:16px 17px;border-top:1px solid var(--line);background:linear-gradient(110deg,rgba(255,255,255,.035),transparent)}
+    .lens b{font-family:var(--serif);font-size:18px;font-weight:500;display:block;margin-bottom:6px}
+    .lens span{color:var(--muted);font-size:13px;line-height:1.45}
+    .lens.firewater{box-shadow:inset 3px 0 var(--fire)} .lens.five{box-shadow:inset 3px 0 var(--water)}
+    .truth-line{display:flex;gap:13px;align-items:flex-start;color:var(--muted);font-size:13px;line-height:1.45;padding:15px 17px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.15)}
+    .truth-line strong{color:var(--rice);font-weight:600}
+    .truth-icon{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--caution);color:var(--caution);flex:0 0 auto}
+
+    .observatory{min-height:700px;position:relative;display:grid;place-items:center;border:1px solid var(--line);border-radius:34px;background:
+      linear-gradient(145deg,rgba(255,255,255,.04),rgba(0,0,0,.16)),
+      radial-gradient(circle at center,rgba(241,235,221,.045),transparent 55%);overflow:hidden}
+    .observatory::before,.observatory::after{content:"";position:absolute;border:1px solid rgba(241,235,221,.06);border-radius:50%;pointer-events:none}
+    .observatory::before{width:780px;height:780px}.observatory::after{width:520px;height:520px}
+    .wheel-wrap{width:min(670px,88%);aspect-ratio:1;position:relative;z-index:2}
+    .wheel{width:100%;height:100%;overflow:visible;transform:rotate(var(--rotation,0deg));transition:transform .78s var(--ease);filter:drop-shadow(0 28px 45px rgba(0,0,0,.3))}
+    .orbit{fill:none;stroke:rgba(241,235,221,.1);stroke-width:1}
+    .phase{cursor:pointer;transition:opacity .25s,filter .25s}
+    .phase path{stroke:#0d110e;stroke-width:8;transition:stroke-width .25s,opacity .25s}
+    .phase text{fill:var(--rice);text-anchor:middle;pointer-events:none;font-family:var(--ui)}
+    .phase .han{font-family:var(--serif);font-size:29px}.phase .ru{font-size:11px;letter-spacing:.13em;text-transform:uppercase}
+    .wheel.has-active .phase:not(.active){opacity:.43}.phase.active path{stroke-width:3;filter:brightness(1.15)}
+    .phase:hover{opacity:1!important}.phase:focus{outline:none}.phase:focus path{stroke:var(--focus);stroke-width:4}
+    .center-readout{position:absolute;inset:29%;border-radius:50%;display:grid;place-content:center;text-align:center;z-index:4;background:rgba(10,14,11,.92);border:1px solid var(--line);box-shadow:inset 0 0 60px rgba(255,255,255,.025);padding:28px}
+    .center-readout .han{font-family:var(--serif);font-size:55px;line-height:1}.center-readout .phase-name{font-family:var(--serif);font-size:24px;margin:7px 0 3px}.center-readout .roman{font-size:11px;color:var(--muted);letter-spacing:.18em;text-transform:uppercase}.center-readout .main-quality{font-size:14px;margin-top:11px;color:#dad8cd}
+    .layer-switch{position:absolute;left:24px;top:24px;z-index:5;display:flex;gap:5px;padding:4px;border:1px solid var(--line);border-radius:11px;background:rgba(10,13,11,.7)}
+    .layer-switch button{border:0;background:transparent;color:var(--muted);padding:8px 11px;border-radius:7px;cursor:pointer;font-size:12px}
+    .layer-switch button[aria-pressed="true"]{background:var(--rice);color:#111510}
+    .calendar-mark{position:absolute;right:24px;top:25px;z-index:4;text-align:right}
+    .calendar-mark b{display:block;font-family:var(--serif);font-size:18px;font-weight:500}.calendar-mark span{font-size:11px;color:var(--muted);letter-spacing:.08em}
+    .axis-note{position:absolute;left:25px;bottom:24px;z-index:5;max-width:265px}
+    .axis-note q{display:block;font-family:var(--serif);font-size:17px;color:#dedbd0}.axis-note span{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+    .legend{position:absolute;right:25px;bottom:24px;z-index:5;text-align:right;color:var(--muted);font-size:11px;line-height:1.55}
+
+    .section{padding:90px 0;scroll-margin-top:100px;border-top:1px solid var(--line)}
+    .section-head{display:grid;grid-template-columns:.55fr 1.45fr;gap:40px;margin-bottom:42px}
+    .kicker{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--focus)}
+    h2{font-family:var(--serif);font-weight:500;font-size:clamp(38px,4vw,65px);line-height:1.04;letter-spacing:-.045em;margin:0}
+    .section-intro{font-size:17px;line-height:1.62;color:var(--muted);max-width:800px;margin:4px 0 0}
+    .section-intro strong{color:var(--rice)}
+    .three-layers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;counter-reset:layer}
+    .layer-card{min-height:285px;padding:28px;border:1px solid var(--line);background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.012));position:relative;overflow:hidden}
+    .layer-card::after{counter-increment:layer;content:"0"counter(layer);position:absolute;right:20px;top:14px;font-family:var(--serif);font-size:54px;color:rgba(241,235,221,.06)}
+    .layer-card .cn{font-family:var(--serif);font-size:32px;color:var(--focus)}
+    .layer-card h3{font-family:var(--serif);font-size:27px;font-weight:500;margin:16px 0 10px}.layer-card p{color:var(--muted);line-height:1.56;margin:0}.layer-card small{display:block;border-top:1px solid var(--line);padding-top:14px;margin-top:22px;color:#d8d4c8}
+
+    .phase-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+    .phase-card{--accent:var(--rice);min-height:360px;padding:25px 22px;border-top:3px solid var(--accent);background:rgba(255,255,255,.028);transition:transform .25s var(--ease),background .25s;position:relative}
+    .phase-card:hover{transform:translateY(-6px);background:rgba(255,255,255,.045)}
+    .phase-card .glyph{font-family:var(--serif);font-size:58px;color:var(--accent);line-height:1}.phase-card h3{font-family:var(--serif);font-size:26px;font-weight:500;margin:12px 0 3px}.phase-card .pinyin{font-size:10px;letter-spacing:.17em;color:var(--muted);text-transform:uppercase}
+    .pairs{margin-top:24px;display:grid;gap:9px}.pair{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding-bottom:8px;font-size:12px}.pair span:first-child{color:var(--muted)}
+    .phase-card .motion-word{font-family:var(--serif);font-style:italic;color:#ded9cb;margin-top:18px;font-size:15px;line-height:1.4}
+    .wood{--accent:var(--wood)}.fire{--accent:var(--fire)}.earth{--accent:var(--earth)}.metal{--accent:var(--metal)}.water{--accent:var(--water)}
+    .variant{display:inline-block;margin-top:12px;font-size:10px;color:#16120c;background:var(--earth);padding:4px 7px;border-radius:3px;text-transform:uppercase;letter-spacing:.08em}
+
+    .cycles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+    .cycle{padding:26px;border:1px solid var(--line);background:var(--panel)}.cycle h3{font-family:var(--serif);font-weight:500;font-size:25px;margin:0 0 18px}.chain{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.chain span{padding:9px 11px;border:1px solid var(--line);font-size:13px}.chain i{font-style:normal;color:var(--muted)}.cycle p{color:var(--muted);font-size:13px;line-height:1.55;margin:18px 0 0}
+
+    .calendar-layout{display:grid;grid-template-columns:1fr 1.3fr;gap:14px}
+    .timeline{border:1px solid var(--line);padding:28px;background:rgba(255,255,255,.02)}
+    .timeline h3,.diagnostic h3,.evidence h3,.author-box h3{font-family:var(--serif);font-size:28px;font-weight:500;margin:0 0 14px}.timeline p{color:var(--muted);line-height:1.55}
+    .term-track{height:8px;border-radius:99px;margin:28px 0 16px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px calc(100% / 24)),linear-gradient(90deg,var(--wood),var(--fire),var(--earth),var(--metal),var(--water));position:relative}
+    .term-track::after{content:"";position:absolute;left:54.2%;top:-5px;width:16px;height:16px;border-radius:50%;background:var(--focus);box-shadow:0 0 0 5px rgba(240,197,106,.14)}
+    .term-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+    .diagnostic{border:1px solid var(--line);padding:28px;background:var(--panel)}
+    .clue-list{display:grid;gap:0}.clue{display:grid;grid-template-columns:150px 1fr auto;gap:16px;padding:13px 0;border-bottom:1px solid var(--line);align-items:center}.clue:last-child{border:0}.clue b{font-size:13px}.clue span{color:var(--muted);font-size:12px;line-height:1.4}.clue em{font-style:normal;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--focus)}
+
+    .evidence-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .evidence{padding:27px;border:1px solid var(--line);background:linear-gradient(145deg,rgba(255,255,255,.035),transparent)}
+    .evidence .level{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--focus)}
+    .evidence p{color:var(--muted);line-height:1.58;font-size:14px}.evidence ul{margin:16px 0 0;padding-left:18px;color:#d4d1c6;font-size:13px;line-height:1.65}
+    .boundary{margin-top:16px;padding:22px 26px;border-left:3px solid var(--caution);background:rgba(226,122,104,.065);display:grid;grid-template-columns:190px 1fr;gap:18px}.boundary b{font-family:var(--serif);font-size:22px;font-weight:500}.boundary span{color:#d6d0c6;line-height:1.55}
+
+    .lookfood-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.decision{padding:26px;border:1px solid var(--line);background:rgba(255,255,255,.025)}.decision h3{font-family:var(--serif);font-size:25px;font-weight:500;margin:0 0 15px}.decision ul{padding:0;margin:0;list-style:none;display:grid;gap:10px}.decision li{padding-left:20px;position:relative;color:var(--muted);font-size:13px;line-height:1.5}.decision li::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent,var(--rice));position:absolute;left:0;top:.45em}.decision.safe{--accent:var(--ok)}.decision.care{--accent:var(--earth)}.decision.stop{--accent:var(--caution)}
+    .safe-language{margin-top:12px;padding:28px;border:1px solid var(--line);display:grid;grid-template-columns:.7fr 1.3fr;gap:32px;background:var(--panel)}.safe-language h3{font-family:var(--serif);font-size:30px;font-weight:500;margin:0}.safe-language blockquote{font-family:var(--serif);font-size:22px;line-height:1.5;margin:0;color:#ddd9ce}.safe-language small{display:block;color:var(--muted);font-family:var(--ui);font-size:12px;margin-top:12px}
+
+    .author-box{display:grid;grid-template-columns:.55fr 1.45fr;gap:34px;padding:34px;border:1px solid var(--line);background:linear-gradient(120deg,rgba(200,154,88,.08),rgba(63,104,126,.05))}
+    .questions{counter-reset:q;display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.questions p{counter-increment:q;padding:13px 0 13px 36px;margin:0;border-bottom:1px solid var(--line);position:relative;color:#d8d4ca;font-size:13px;line-height:1.45}.questions p::before{content:counter(q);position:absolute;left:0;color:var(--focus);font-family:var(--serif);font-size:18px}
+
+    .sources{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.source{display:flex;flex-direction:column;min-height:190px;padding:23px;border:1px solid var(--line);text-decoration:none;background:rgba(255,255,255,.022);transition:.22s}.source:hover{transform:translateY(-4px);background:rgba(255,255,255,.045);border-color:rgba(240,197,106,.35)}.source .type{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--focus)}.source b{font-family:var(--serif);font-size:20px;font-weight:500;line-height:1.25;margin:15px 0 10px}.source span{color:var(--muted);font-size:12px;line-height:1.45}.source i{margin-top:auto;padding-top:18px;font-style:normal;font-size:11px;color:#ddd8cb}
+    footer{padding:34px 0 55px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:30px;color:var(--muted);font-size:11px;line-height:1.5}.footer-title{font-family:var(--serif);font-size:18px;color:var(--rice)}
+
+    @media(max-width:1200px){.hero{grid-template-columns:1fr;padding-top:70px}.observatory{min-height:720px}.phase-grid{grid-template-columns:repeat(3,1fr)}.three-layers,.evidence-grid,.sources{grid-template-columns:1fr 1fr}.lookfood-grid{grid-template-columns:1fr}.section-head{grid-template-columns:1fr}.calendar-layout{grid-template-columns:1fr}}
+    @media(max-width:760px){.shell{width:min(100% - 24px,1760px)}.topbar{top:8px;margin-top:8px}.brand span{display:none}nav a{display:none}.source-jump{display:block}.hero{padding:48px 0 24px;gap:28px}.thesis,.three-layers,.phase-grid,.evidence-grid,.sources,.cycles,.safe-language,.author-box{grid-template-columns:1fr}.observatory{min-height:560px;border-radius:22px}.wheel-wrap{width:112%;margin-top:36px}.layer-switch{left:12px;top:12px}.calendar-mark{right:12px;top:14px}.axis-note{left:14px;bottom:13px}.legend{display:none}.phase .han{font-size:22px}.phase .ru{display:none}.center-readout{padding:12px}.center-readout .han{font-size:37px}.center-readout .phase-name{font-size:18px}.center-readout .main-quality{font-size:11px}.section{padding:66px 0}.phase-card{min-height:0}.boundary{grid-template-columns:1fr}.clue{grid-template-columns:105px 1fr}.clue em{grid-column:2}.questions{grid-template-columns:1fr}footer{flex-direction:column}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.wheel,.phase,.source,.phase-card{transition:none!important}}
+  </style>
+</head>
+<body>
+  <header class="topbar shell">
+    <div class="brand"><span class="brand-mark">五</span><span>LOOKFOOD · Research Atlas</span></div>
+    <nav aria-label="Разделы страницы">
+      <a href="#model">Модель</a><a href="#phases">Пять фаз</a><a href="#calendar">Календарь</a><a href="#evidence">Доверие</a><a href="#lookfood">LOOKFOOD</a>
+    </nav>
+    <a class="source-jump" href="#sources">Источники ↗</a>
+  </header>
+
+  <main class="shell">
+    <section class="hero" id="top">
+      <div>
+        <div class="eyebrow">Китайская карта изменений</div>
+        <h1>Пять фаз <em>года</em></h1>
+        <p class="lead">Не «календарь вкусов» и не теория двух веществ. Это несколько исторических линз: <strong>инь–ян</strong>, динамические <strong>у-син</strong>, сезонные соответствия вкусов и климата — и отдельная сетка 24 солнечных сроков.</p>
+        <div class="thesis">
+          <div class="lens firewater"><b>Огонь ↔ Вода</b><span>Выразительная полярная пара: тепло и холод, подъём и сохранение. Но не вся китайская система.</span></div>
+          <div class="lens five"><b>木 · 火 · 土 · 金 · 水</b><span>Пять фаз — способы изменения: рост, расцвет, преобразование, собирание, хранение.</span></div>
+        </div>
+        <div class="truth-line"><span class="truth-icon">!</span><span><strong>Ключ к словам автора:</strong> «кислое» и «сладкое» — вкусы; «влажное» и «сухое» — климатические качества. Это разные колонки одной корреляционной карты, а не «навыки».</span></div>
+      </div>
+
+      <div class="observatory" aria-label="Интерактивное колесо пяти фаз">
+        <div class="layer-switch" role="group" aria-label="Смысловой слой колеса">
+          <button type="button" data-layer="taste" aria-pressed="true">Вкус</button>
+          <button type="button" data-layer="climate" aria-pressed="false">Климат</button>
+          <button type="button" data-layer="motion" aria-pressed="false">Движение</button>
+        </div>
+        <div class="calendar-mark"><b>小暑 · Малые жары</b><span>18 июля 2026 · культурный маркер 11/24</span></div>
+        <div class="wheel-wrap">
+          <svg class="wheel has-active" viewBox="0 0 700 700" role="group" aria-labelledby="wheel-title wheel-desc">
+            <title id="wheel-title">Колесо пяти фаз</title>
+            <desc id="wheel-desc">Пять интерактивных секторов: Дерево, Огонь, Земля, Металл и Вода. Стрелки меняют выбранную фазу.</desc>
+            <circle class="orbit" cx="350" cy="350" r="318"/><circle class="orbit" cx="350" cy="350" r="225"/>
+            <g class="phase active" data-phase="wood" tabindex="0" role="button" aria-label="Дерево: весна, ветер, кислый вкус" transform="rotate(-90 350 350)"><path fill="#6f9a72" d="M350 42 A308 308 0 0 1 642.9 254.8 L564 280.5 A225 225 0 0 0 350 125 Z"/><text x="480" y="140" transform="rotate(90 480 140)"><tspan class="han" x="480">木</tspan><tspan class="ru" x="480" dy="22">весна</tspan></text></g>
+            <g class="phase" data-phase="fire" tabindex="0" role="button" aria-label="Огонь: лето, жара, горький вкус" transform="rotate(-18 350 350)"><path fill="#d45c47" d="M350 42 A308 308 0 0 1 642.9 254.8 L564 280.5 A225 225 0 0 0 350 125 Z"/><text x="480" y="140" transform="rotate(18 480 140)"><tspan class="han" x="480">火</tspan><tspan class="ru" x="480" dy="22">лето</tspan></text></g>
+            <g class="phase" data-phase="earth" tabindex="0" role="button" aria-label="Земля: позднее лето или переход, влажность, сладкий вкус" transform="rotate(54 350 350)"><path fill="#c89a58" d="M350 42 A308 308 0 0 1 642.9 254.8 L564 280.5 A225 225 0 0 0 350 125 Z"/><text x="480" y="140" transform="rotate(-54 480 140)"><tspan class="han" x="480">土</tspan><tspan class="ru" x="480" dy="22">переход</tspan></text></g>
+            <g class="phase" data-phase="metal" tabindex="0" role="button" aria-label="Металл: осень, сухость, острый вкус" transform="rotate(126 350 350)"><path fill="#d7d1c5" d="M350 42 A308 308 0 0 1 642.9 254.8 L564 280.5 A225 225 0 0 0 350 125 Z"/><text x="480" y="140" transform="rotate(-126 480 140)" fill="#101410"><tspan class="han" x="480" style="fill:#101410">金</tspan><tspan class="ru" x="480" dy="22" style="fill:#101410">осень</tspan></text></g>
+            <g class="phase" data-phase="water" tabindex="0" role="button" aria-label="Вода: зима, холод, солёный вкус" transform="rotate(198 350 350)"><path fill="#3f687e" d="M350 42 A308 308 0 0 1 642.9 254.8 L564 280.5 A225 225 0 0 0 350 125 Z"/><text x="480" y="140" transform="rotate(-198 480 140)"><tspan class="han" x="480">水</tspan><tspan class="ru" x="480" dy="22">зима</tspan></text></g>
+          </svg>
+          <div class="center-readout" aria-live="polite">
+            <div class="han" id="readout-han">木</div><div class="phase-name" id="readout-name">Дерево</div><div class="roman" id="readout-roman">mù · весна</div><div class="main-quality" id="readout-quality">Вкус: кислый</div>
+          </div>
+        </div>
+        <div class="axis-note"><q>水火者，陰陽之徵兆也</q><span>«Вода и Огонь — знаки инь и ян». Suwen, гл. 5</span></div>
+        <div class="legend">Выберите сектор<br>или используйте ← →</div>
+      </div>
+    </section>
+
+    <section class="section" id="model">
+      <div class="section-head"><div class="kicker">01 · Не смешивать слои</div><div><h2>Три карты, наложенные друг на друга</h2><p class="section-intro">Путаница начинается, когда философский принцип, сезонные соответствия и календарная астрономия подаются как одна «древняя формула здоровья».</p></div></div>
+      <div class="three-layers">
+        <article class="layer-card"><div class="cn">陰陽</div><h3>Инь–ян</h3><p>Реляционная модель чередования и взаимной обусловленности. Не «добро против зла» и не два химических элемента. Огонь и Вода могут образно обозначать её полюса.</p><small>Статус: философско-космологическая эвристика.</small></article>
+        <article class="layer-card"><div class="cn">五行</div><h3>У-син</h3><p>Дерево, Огонь, Земля, Металл, Вода — не неподвижные вещества, а пять способов процесса. Поэтому точнее «пять фаз» или «пять движений».</p><small>Статус: корреляционная космология; позднее — медицинская классификация.</small></article>
+        <article class="layer-card"><div class="cn">二十四節氣</div><h3>24 солнечных срока</h3><p>Год делится по положению Солнца на 24 периода примерно по 15 дней. Это историческая астрономическая, фенологическая и аграрная сетка.</p><small>Статус: культурное наследие и календарь, не клинический алгоритм.</small></article>
+      </div>
+    </section>
+
+    <section class="section" id="phases">
+      <div class="section-head"><div class="kicker">02 · Базовые соответствия</div><div><h2>Пять фаз как язык сезонного изменения</h2><p class="section-intro">Таблица восходит к корпусу <em>Huangdi Neijing / Suwen</em>. Это историческая карта соответствий, <strong>не инструкция «ешь этот вкус — лечи этот орган»</strong>.</p></div></div>
+      <div class="phase-grid">
+        <article class="phase-card wood"><div class="glyph">木</div><h3>Дерево</h3><div class="pinyin">mù · раскрытие</div><div class="pairs"><div class="pair"><span>Сезон</span><b>весна</b></div><div class="pair"><span>Климат</span><b>ветер</b></div><div class="pair"><span>Вкус</span><b>кислый</b></div><div class="pair"><span>Направление</span><b>восток</b></div></div><p class="motion-word">Рождение · рост · движение наружу</p></article>
+        <article class="phase-card fire"><div class="glyph">火</div><h3>Огонь</h3><div class="pinyin">huǒ · расцвет</div><div class="pairs"><div class="pair"><span>Сезон</span><b>лето</b></div><div class="pair"><span>Климат</span><b>жара</b></div><div class="pair"><span>Вкус</span><b>горький</b></div><div class="pair"><span>Направление</span><b>юг</b></div></div><p class="motion-word">Подъём · максимум активности · проявление</p></article>
+        <article class="phase-card earth"><div class="glyph">土</div><h3>Земля</h3><div class="pinyin">tǔ · преобразование</div><span class="variant">варианты школы</span><div class="pairs"><div class="pair"><span>Сезон</span><b>долгое лето / центр</b></div><div class="pair"><span>Климат</span><b>влажность</b></div><div class="pair"><span>Вкус</span><b>сладкий</b></div><div class="pair"><span>Направление</span><b>центр</b></div></div><p class="motion-word">Созревание · питание · стабилизация</p></article>
+        <article class="phase-card metal"><div class="glyph">金</div><h3>Металл</h3><div class="pinyin">jīn · собирание</div><div class="pairs"><div class="pair"><span>Сезон</span><b>осень</b></div><div class="pair"><span>Климат</span><b>сухость</b></div><div class="pair"><span>Вкус</span><b>острый / пряный</b></div><div class="pair"><span>Направление</span><b>запад</b></div></div><p class="motion-word">Сокращение · упорядочивание · спад</p></article>
+        <article class="phase-card water"><div class="glyph">水</div><h3>Вода</h3><div class="pinyin">shuǐ · хранение</div><div class="pairs"><div class="pair"><span>Сезон</span><b>зима</b></div><div class="pair"><span>Климат</span><b>холод</b></div><div class="pair"><span>Вкус</span><b>солёный</b></div><div class="pair"><span>Направление</span><b>север</b></div></div><p class="motion-word">Покой · глубина · сохранение</p></article>
+      </div>
+      <div class="cycles">
+        <article class="cycle"><h3>生 · Цикл порождения</h3><div class="chain"><span>Дерево</span><i>→</i><span>Огонь</span><i>→</i><span>Земля</span><i>→</i><span>Металл</span><i>→</i><span>Вода</span><i>↺</i></div><p>Образ последовательного развёртывания. Это не физическая причинность и не доказанный метаболический механизм.</p></article>
+        <article class="cycle"><h3>克 · Цикл ограничения</h3><div class="chain"><span>Дерево</span><i>→</i><span>Земля</span><i>→</i><span>Вода</span><i>→</i><span>Огонь</span><i>→</i><span>Металл</span><i>↺</i></div><p>«Контроль» лучше читать как взаимное сдерживание и регулирование, а не борьбу стихий.</p></article>
+      </div>
+    </section>
+
+    <section class="section" id="calendar">
+      <div class="section-head"><div class="kicker">03 · Какой именно календарь?</div><div><h2>Четыре версии, которые легко перепутать</h2><p class="section-intro">Для точной идентификации нужна фотография календаря автора или исходные китайские термины. «Позднее лето», переходная Земля и шесть ци раскладываются по-разному.</p></div></div>
+      <div class="calendar-layout">
+        <article class="timeline"><h3>二十四節氣 · Солнечные сроки</h3><p>24 точки годового движения Солнца, по шесть на каждый из четырёх сезонов. UNESCO фиксирует их как культурную систему наблюдения за временем, фенологией и сельским хозяйством — не как доказательство медицинских эффектов.</p><div class="term-track" aria-label="Условная шкала 24 солнечных сроков с отметкой Малые жары"></div><div class="term-labels"><span>立春<br>Начало весны</span><span>小暑<br>Малые жары</span><span>大寒<br>Большие холода</span></div></article>
+        <article class="diagnostic"><h3>Признаки авторской схемы</h3><div class="clue-list"><div class="clue"><b>5 частей года</b><span>Включая «долгое/позднее лето»</span><em>пять фаз</em></div><div class="clue"><b>4 сезона + переходы</b><span>Земля помещена между сезонами или в центр</span><em>вариант у-син</em></div><div class="clue"><b>24 периода</b><span>Примерно по 15 дней</span><em>солнечные сроки</em></div><div class="clue"><b>6 периодов / qi</b><span>Ветер, холод, жара, влажность, сухость, огонь</span><em>五运六气</em></div><div class="clue"><b>Год рождения</b><span>Стволы, ветви, прогнозы болезни</span><em>высокий риск</em></div></div></article>
+      </div>
+    </section>
+
+    <section class="section" id="evidence">
+      <div class="section-head"><div class="kicker">04 · Уровни доверия</div><div><h2>Уважать традицию — значит точно называть её статус</h2><p class="section-intro">Историческая подлинность идеи не делает её автоматически биомедицински доказанной. Каждое утверждение должно сохранять свой уровень.</p></div></div>
+      <div class="evidence-grid">
+        <article class="evidence"><div class="level">Высокое доверие · история</div><h3>Что можно утверждать</h3><p>Инь–ян, у-син и сезонные цепочки соответствий действительно являются важными пластами истории китайской мысли и медицины.</p><ul><li>Сладкое/кислое — вкусы</li><li>Влажность/сухость — климатические qi</li><li>24 срока связаны с наблюдением Солнца</li></ul></article>
+        <article class="evidence"><div class="level">Среднее · интерпретация</div><h3>Что можно использовать</h3><p>Как культурную линзу внимания: замечать сезон, разнообразие вкусов, локальные продукты и собственный опыт — без предопределения.</p><ul><li>Редакционные темы сезона</li><li>Немедицинские вопросы для рефлексии</li><li>Прозрачное указание источника</li></ul></article>
+        <article class="evidence"><div class="level">Низкое · клинические claims</div><h3>Чего система не доказывает</h3><p>Нет надёжной основы считать корреляционную таблицу точным алгоритмом диагностики, лечения или прогноза заболевания.</p><ul><li>«Кислое лечит печень»</li><li>«Фаза определяет рацион»</li><li>«Дата рождения предсказывает болезнь»</li></ul></article>
+      </div>
+      <div class="boundary"><b>Медицинская граница</b><span>Даже внутри <em>Neijing</em> связи вкуса и действия сложнее популярной таблицы. Систематический обзор Five Circuits and Six Qi нашёл низкое качество и неоднородность исследований; установить клинический эффект самой календарной теории нельзя. WHO и NCCIH требуют оценивать конкретные вмешательства по безопасности и доказательности.</span></div>
+    </section>
+
+    <section class="section" id="lookfood">
+      <div class="section-head"><div class="kicker">05 · Перевод в продукт</div><div><h2>Культурная навигация, не цифровая диагностика</h2><p class="section-intro">Для LOOKFOOD эта модель может быть красивым способом говорить о времени, вкусе и внимании. Она не должна превращаться в типологию организма или точный рецепт.</p></div></div>
+      <div class="lookfood-grid">
+        <article class="decision safe"><h3>Можно</h3><ul><li>Показывать сезон как культурную тему и редакционный контекст.</li><li>Предлагать разнообразить вкусы и сезонные продукты.</li><li>Использовать фактическую локальную погоду отдельно от древней схемы.</li><li>Давать первоисточник и уровень доверия.</li></ul></article>
+        <article class="decision care"><h3>Только с оговоркой</h3><ul><li>Традиционные соответствия органов — как история идей, не совет.</li><li>«Долгое лето» — с указанием вариативности школы.</li><li>Wu Yun Liu Qi — как сложную доктрину, не как прогноз.</li><li>Термины «баланс» и «гармония» — без измеримой псевдоточности.</li></ul></article>
+        <article class="decision stop"><h3>Нельзя</h3><ul><li>Диагностировать «тип» по сезону, вкусу или дате рождения.</li><li>Обещать лечение, профилактику болезни или «укрепление органа».</li><li>Назначать травы, БАДы, ограничения или отмену лечения.</li><li>Выдавать культурный календарь за научный персонализатор.</li></ul></article>
+      </div>
+      <div class="safe-language"><h3>Безопасная формулировка для бренда</h3><blockquote>«Пять фаз — исторический китайский язык сезонных изменений. LOOKFOOD использует его как культурную карту наблюдения за временем и вкусами, а рекомендации по питанию основывает на современных данных, доступных продуктах и выборе самого человека.»<small>Не медицинская диагностика. Не обещание лечения или точного результата.</small></blockquote></div>
+    </section>
+
+    <section class="section" id="questions">
+      <div class="author-box"><div><div class="kicker">06 · До внедрения</div><h3>Что спросить у автора календаря</h3><p class="section-intro">Без этих ответов нельзя честно реконструировать именно его версию.</p></div><div class="questions"><p>Как называется система и школа на языке оригинала?</p><p>Есть ли книга, таблица или фотография первоисточника?</p><p>Сколько отрезков года: 5, 6, 12, 24 или другое число?</p><p>Земля — «долгое лето», центр или переход между сезонами?</p><p>«Влажное/сухое» — погода, качество qi, пища или состояние тела?</p><p>Какую роль играют Огонь и Вода: полюса инь–ян или две фазы?</p><p>Есть ли расчёт по географии, году рождения, стволам и ветвям?</p><p>Какие утверждения автор считает метафорой, а какие медицинским советом?</p></div></div>
+    </section>
+
+    <section class="section" id="sources">
+      <div class="section-head"><div class="kicker">07 · Проверяемые опоры</div><div><h2>Источники и границы чтения</h2><p class="section-intro">Первоисточники подтверждают историческую систему соответствий. Современные организации помогают отделить культурное описание от клинической доказательности.</p></div></div>
+      <div class="sources">
+        <a class="source" href="https://ctext.org/huangdi-neijing/yin-yang-ying-xiang-da-lun/ens" target="_blank" rel="noreferrer"><span class="type">Первичный текст · китайский оригинал</span><b>Huangdi Neijing, Suwen · глава 5</b><span>Цепочки направлений, сезонов, вкусов и климата; формула о Воде и Огне как знаках инь–ян.</span><i>Chinese Text Project ↗</i></a>
+        <a class="source" href="https://ctext.org/huangdi-neijing/jin-gui-zhen-yan-lun/ens" target="_blank" rel="noreferrer"><span class="type">Первичный текст · китайский оригинал</span><b>Suwen · глава 4</b><span>Соответствия сторон света, цветов, сезонов, фаз и вкусов.</span><i>Chinese Text Project ↗</i></a>
+        <a class="source" href="https://iep.utm.edu/wuxing/" target="_blank" rel="noreferrer"><span class="type">Академическая энциклопедия</span><b>Internet Encyclopedia of Philosophy · Wuxing</b><span>Почему корректнее говорить о пяти фазах и процессах, а не о пяти веществах.</span><i>IEP ↗</i></a>
+        <a class="source" href="https://ich.unesco.org/en/RL/the-twenty-four-solar-terms-knowledge-in-china-of-time-and-practices-developed-through-observation-of-the-sun-s-annual-motion-00647" target="_blank" rel="noreferrer"><span class="type">Официальный культурный источник</span><b>UNESCO · Twenty-Four Solar Terms</b><span>Культурная система наблюдения за временем, природными явлениями и земледелием.</span><i>UNESCO ↗</i></a>
+        <a class="source" href="https://www.cma.gov.cn/en2014/20150311/20170119/201701/t20170119_388239.html" target="_blank" rel="noreferrer"><span class="type">Официальный календарный источник</span><b>China Meteorological Administration</b><span>24 периода как деление годового движения Солнца и сезонной фенологии.</span><i>CMA ↗</i></a>
+        <a class="source" href="https://en.nhc.gov.cn/2016-12/08/c_46482.htm" target="_blank" rel="noreferrer"><span class="type">Официальное описание TCM</span><b>National Health Commission · Basic Theory</b><span>Инь–ян и пять фаз в официальном изложении традиционной китайской медицины.</span><i>NHC China ↗</i></a>
+        <a class="source" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7147195/" target="_blank" rel="noreferrer"><span class="type">Систематический обзор</span><b>Five Circuits and Six Qi · 13 RCT</b><span>Низкое качество, неоднородность и невозможность подтвердить клинический эффект самой календарной теории.</span><i>PMC ↗</i></a>
+        <a class="source" href="https://www.nccih.nih.gov/health/traditional-chinese-medicine-what-you-need-to-know" target="_blank" rel="noreferrer"><span class="type">Государственный health-источник</span><b>NCCIH · Traditional Chinese Medicine</b><span>Ограниченность доказательств, риски трав и правило не откладывать обычную медицинскую помощь.</span><i>NCCIH ↗</i></a>
+        <a class="source" href="https://www.who.int/news-room/questions-and-answers/item/traditional-medicine" target="_blank" rel="noreferrer"><span class="type">Международная организация</span><b>WHO · Traditional Medicine Q&amp;A</b><span>Традиционное использование само по себе не заменяет проверку эффективности, качества и безопасности.</span><i>WHO ↗</i></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell"><div><div class="footer-title">LOOKFOOD · Пять фаз года</div><span>Исследовательский прототип · 18 июля 2026</span></div><div>Культурно-образовательный материал.<br>Не медицинская диагностика и не рекомендация лечения.</div></footer>
+
+  <script>
+    const phaseData = {
+      wood:{han:'木',name:'Дерево',roman:'mù · весна',taste:'кислый',climate:'ветер',motion:'рост и раскрытие'},
+      fire:{han:'火',name:'Огонь',roman:'huǒ · лето',taste:'горький',climate:'жара',motion:'расцвет и подъём'},
+      earth:{han:'土',name:'Земля',roman:'tǔ · переход',taste:'сладкий',climate:'влажность',motion:'преобразование'},
+      metal:{han:'金',name:'Металл',roman:'jīn · осень',taste:'острый / пряный',climate:'сухость',motion:'собирание'},
+      water:{han:'水',name:'Вода',roman:'shuǐ · зима',taste:'солёный',climate:'холод',motion:'хранение и покой'}
+    };
+    const order=['wood','fire','earth','metal','water'];
+    const layerLabels={taste:'Вкус',climate:'Климат',motion:'Движение'};
+    let active='wood', layer='taste';
+    const wheel=document.querySelector('.wheel');
+    function selectPhase(id,focus=false){
+      active=id;
+      document.querySelectorAll('.phase').forEach(el=>el.classList.toggle('active',el.dataset.phase===id));
+      const d=phaseData[id];
+      document.getElementById('readout-han').textContent=d.han;
+      document.getElementById('readout-name').textContent=d.name;
+      document.getElementById('readout-roman').textContent=d.roman;
+      document.getElementById('readout-quality').textContent=`${layerLabels[layer]}: ${d[layer]}`;
+      if(focus) document.querySelector(`.phase[data-phase="${id}"]`).focus();
+    }
+    document.querySelectorAll('.phase').forEach(el=>{
+      el.addEventListener('click',()=>selectPhase(el.dataset.phase));
+      el.addEventListener('keydown',e=>{
+        let i=order.indexOf(active);
+        if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();selectPhase(order[(i+1)%5],true)}
+        if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();selectPhase(order[(i+4)%5],true)}
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();selectPhase(el.dataset.phase)}
+      });
+    });
+    document.querySelectorAll('.layer-switch button').forEach(btn=>btn.addEventListener('click',()=>{
+      layer=btn.dataset.layer;
+      document.querySelectorAll('.layer-switch button').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+      selectPhase(active);
+    }));
+  </script>
+</body>
+</html>

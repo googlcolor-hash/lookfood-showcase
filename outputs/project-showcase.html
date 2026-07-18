@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Общая публичная витрина проектов: LOOKFOOD и связанные прототипы, исследования и инструменты.">
+  <title>Общая витрина — проекты</title>
+  <link rel="stylesheet" href="./lookfood-site-shell.css">
+  <script src="./lookfood-site-shell.js" defer></script>
+  <style>
+    :root{color-scheme:dark;--bg:#0b100d;--panel:#131a15;--line:rgba(235,239,229,.12);--text:#eceee8;--muted:#929c94;--sage:#9db592;--gold:#d7bd72;--coral:#d88472}
+    *{box-sizing:border-box}
+    html{background:var(--bg);scroll-behavior:smooth}
+    body{margin:0;min-width:320px;color:var(--text);font-family:"Segoe UI Variable","Segoe UI",Arial,sans-serif;background:
+      radial-gradient(circle at 82% 18%,rgba(83,108,87,.16),transparent 28%),
+      linear-gradient(145deg,#0a0e0b,#101612 58%,#0b100d);min-height:100vh}
+    body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.15;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(90deg,transparent,#000 30%,#000)}
+    a{color:inherit}
+    .shell{position:relative;width:min(1500px,calc(100% - 48px));margin:auto;padding:34px 0 120px}
+    .topline{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:clamp(34px,6vh,78px);padding-bottom:18px;border-bottom:1px solid var(--line)}
+    .brand{display:flex;align-items:center;gap:12px;font-size:12px;font-weight:750;letter-spacing:.14em;text-transform:uppercase}
+    .mark{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;color:#101510;background:var(--sage);box-shadow:0 0 0 7px rgba(157,181,146,.06)}
+    .date{color:var(--muted);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+    .hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,.7fr);align-items:end;gap:70px;min-height:300px;margin-bottom:34px}
+    .hero::after{content:"";position:absolute;right:3%;top:-18%;width:min(34vw,460px);aspect-ratio:1;border:1px solid rgba(157,181,146,.13);border-radius:50%;box-shadow:0 0 0 42px rgba(157,181,146,.025),0 0 0 94px rgba(157,181,146,.014);pointer-events:none}
+    .eyebrow{display:block;margin-bottom:15px;color:var(--sage);font-family:Georgia,"Times New Roman",serif;font-size:clamp(17px,2vw,25px);font-style:italic}
+    h1{max-width:900px;margin:0;font-size:clamp(54px,7.2vw,118px);font-weight:430;letter-spacing:-.065em;line-height:.82}
+    .hero-copy{position:relative;z-index:1;max-width:520px;margin:0 0 4px;color:#bbc1bb;font-size:clamp(15px,1.35vw,20px);line-height:1.55}
+    .summary{display:flex;gap:8px;margin-top:23px;flex-wrap:wrap}
+    .summary span{padding:8px 11px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    .card{position:relative;display:flex;flex-direction:column;min-height:210px;padding:20px;overflow:hidden;border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.009));text-decoration:none;transition:transform .25s ease,border-color .25s ease,background .25s ease}
+    .card::after{content:"";position:absolute;right:-33px;bottom:-33px;width:112px;height:112px;border:1px solid rgba(157,181,146,.11);border-radius:50%;box-shadow:0 0 0 20px rgba(157,181,146,.018);transition:transform .35s ease}
+    .card:hover,.card:focus-visible{outline:none;border-color:rgba(157,181,146,.55);background:rgba(157,181,146,.055);transform:translateY(-4px)}
+    .card:hover::after,.card:focus-visible::after{transform:scale(1.18)}
+    .card--lead{grid-column:span 2;background:linear-gradient(130deg,rgba(157,181,146,.13),rgba(255,255,255,.015))}
+    .card-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:auto}
+    .num{color:var(--sage);font-size:11px;font-weight:800;letter-spacing:.1em}
+    .status{padding:5px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+    .card h2{position:relative;z-index:1;margin:28px 0 8px;font-size:clamp(21px,2.2vw,34px);font-weight:520;letter-spacing:-.045em;line-height:1.02}
+    .card p{position:relative;z-index:1;margin:0;max-width:42ch;color:var(--muted);font-size:12px;line-height:1.45}
+    .card small{position:relative;z-index:1;display:block;margin-top:16px;color:var(--sage);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+    .foot{display:flex;justify-content:space-between;gap:20px;margin-top:22px;padding-top:17px;border-top:1px solid var(--line);color:var(--muted);font-size:10px;letter-spacing:.07em;text-transform:uppercase}
+    @media(max-width:1100px){.hero{grid-template-columns:1fr;gap:26px}.hero-copy{max-width:760px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:650px){.shell{width:calc(100% - 28px);padding-top:18px}.topline{margin-bottom:42px}.date{display:none}.hero{min-height:0;margin-bottom:28px}.hero::after{width:70vw;right:-23%;top:-26%}h1{font-size:clamp(49px,17vw,72px)}.grid{grid-template-columns:1fr}.card--lead{grid-column:span 1}.card{min-height:184px}.foot{display:block;line-height:1.7}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topline">
+      <div class="brand"><span class="mark">↗</span> Общая проектная витрина</div>
+      <div class="date">8 публичных маршрутов · 18.07.2026</div>
+    </header>
+    <section class="hero" aria-labelledby="page-title">
+      <div><span class="eyebrow">не папка с файлами, а карта живой работы</span><h1 id="page-title">Проекты,<br>которые можно открыть.</h1></div>
+      <div><p class="hero-copy">LOOKFOOD соединён с общей витриной. Отсюда можно перейти к действующим прототипам, исследованиям и производственным инструментам — обычными ссылками, без скрытых входов.</p><div class="summary"><span>все ссылки публичные</span><span>откроются отдельно</span></div></div>
+    </section>
+    <section class="grid" aria-label="Публичные проекты">
+      <a class="card card--lead" href="../" aria-label="Открыть LOOKFOOD">
+        <div class="card-top"><span class="num">01</span><span class="status">текущий проект</span></div><h2>LOOKFOOD</h2><p>Сезонная food-literacy навигация, итоговая концепция, карта доверия и исследовательский атлас.</p><small>Открыть главную →</small>
+      </a>
+      <a class="card" href="https://googlcolor-hash.github.io/afg-carousel-content-system/" target="_blank" rel="noopener">
+        <div class="card-top"><span class="num">02</span><span class="status">public</span></div><h2>AFG Carousel</h2><p>Система подготовки и просмотра контента для каруселей.</p><small>Открыть проект ↗</small>
+      </a>
+      <a class="card" href="https://googlcolor-hash.github.io/avatar-presentation/" target="_blank" rel="noopener">
+        <div class="card-top"><span class="num">03</span><span class="status">public</span></div><h2>Avatar Presentation</h2><p>Визуальная презентация направления цифровых персонажей.</p><small>Открыть проект ↗</small>
+      </a>
+      <a class="card" href="https://googlcolor-hash.github.io/lev-voice-listen-online-20260522/" target="_blank" rel="noopener">
+        <div class="card-top"><span class="num">04</span><span class="status">public</span></div><h2>LEV Voice</h2><p>Онлайн-прослушивание голосовых вариантов и производственных материалов.</p><small>Открыть проект ↗</small>
+      </a>
+      <a class="card" href="https://googlcolor-hash.github.io/lev-prompts-copyboard-20260522/" target="_blank" rel="noopener">
+        <div class="card-top"><span class="num">05</span><span class="status">public</span></div><h2>LEV Prompts</h2><p>Рабочая доска промптов для копирования и быстрого производства.</p><small>Открыть проект ↗</small>
+      </a>
+      <a class="card" href="https://googlcolor-hash.github.io/powerbank-market-report/" target="_blank" rel="noopener">
+        <div class="card-top"><span class="num">06</span><span class="status">public</span></div><h2>Powerbank Report</h2><p>Интерактивный рыночный обзор и карта продуктовых решений.</p><small>Открыть проект ↗</small>
+      </a>
+      <a class="card" href="https://googlcolor-hash.github.io/lipsync-model12-configui-tests/" target="_blank" rel="noopener">
+        <div class="card-top"><span class="num">07</span><span class="status">public</span></div><h2>Lipsync Tests</h2><p>Интерфейс тестирования конфигураций модели синхронизации губ.</p><small>Открыть проект ↗</small>
+      </a>
+      <a class="card" href="https://googlcolor-hash.github.io/strana-tortov-hub-20260425/" target="_blank" rel="noopener">
+        <div class="card-top"><span class="num">08</span><span class="status">public</span></div><h2>Страна тортов</h2><p>Проектный хаб с материалами, решениями и точками входа.</p><small>Открыть проект ↗</small>
+      </a>
+    </section>
+    <footer class="foot"><span>Одна витрина · независимые проекты</span><span>Навигация LOOKFOOD остаётся внизу каждой страницы</span></footer>
+  </main>
+</body>
+</html>

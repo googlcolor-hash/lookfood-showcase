@@ -1,0 +1,12 @@
+node_modules/
+dist/
+*.tsbuildinfo
+vite.config.d.ts
+.DS_Store
+.codex/
+.design/
+work/__pycache__/
+work/chrome-*/
+work/data/
+work/chat_metrics.jsonl
+output/
